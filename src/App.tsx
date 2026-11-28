@@ -1,0 +1,101 @@
+import { useState } from 'react'
+import { usePersistentState } from './store'
+import type { AppState } from './types'
+import { Preferences } from './components/Preferences'
+import { Advice, Overview } from './components/Overview'
+import { Timeline } from './components/Timeline'
+import { Vendors } from './components/Vendors'
+import { Budget } from './components/Budget'
+import { Outreach } from './components/Outreach'
+import { Guests } from './components/Guests'
+
+export type Update = (fn: (s: AppState) => AppState) => void
+export type Tab = 'overview' | 'timeline' | 'vendors' | 'budget' | 'outreach' | 'guests' | 'advice' | 'settings'
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'timeline', label: 'Timeline' },
+  { id: 'vendors', label: 'Vendors' },
+  { id: 'outreach', label: 'Outreach' },
+  { id: 'budget', label: 'Budget' },
+  { id: 'guests', label: 'Guests' },
+  { id: 'advice', label: 'Advice' },
+  { id: 'settings', label: 'Settings' },
+]
+
+export default function App() {
+  const { state, setState, loaded, saveStatus } = usePersistentState()
+  const [tab, setTab] = useState<Tab>('overview')
+  const update: Update = (fn) => setState((s) => fn(s))
+
+  if (!loaded) return <div className="loading">Loading your plan…</div>
+
+  if (!state.onboarded)
+    return (
+      <main className="main narrow">
+        <Preferences state={state} update={update} onboarding />
+      </main>
+    )
+
+  const exportPlan = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `wedding-plan-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+  }
+  const importPlan = (file: File) => {
+    file.text().then((t) => {
+      try {
+        const s = JSON.parse(t)
+        if (confirm('Replace your current plan with this backup?')) setState(s)
+      } catch {
+        alert('That file is not a valid plan backup.')
+      }
+    })
+  }
+
+  return (
+    <div className="app">
+      <header className="top">
+        <div className="brand">
+          <span className="logo">❦</span> Wedding Planner
+        </div>
+        <nav>
+          {TABS.map((t) => (
+            <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+        <small className={'save ' + saveStatus}>{saveStatus === 'saved' ? 'Saved' : saveStatus === 'saving' ? 'Saving…' : 'Saved in browser only'}</small>
+      </header>
+      <main className="main">
+        {tab === 'overview' && <Overview state={state} go={setTab} />}
+        {tab === 'timeline' && <Timeline state={state} update={update} />}
+        {tab === 'vendors' && <Vendors state={state} update={update} />}
+        {tab === 'budget' && <Budget state={state} update={update} />}
+        {tab === 'outreach' && <Outreach state={state} update={update} />}
+        {tab === 'guests' && <Guests state={state} update={update} />}
+        {tab === 'advice' && <Advice state={state} />}
+        {tab === 'settings' && (
+          <div className="stack">
+            <h1>Settings</h1>
+            <Preferences state={state} update={update} />
+            <section className="card">
+              <h2>Backup</h2>
+              <p className="muted small">Your plan is saved to data/plan.json in this project folder. Export a copy now and then.</p>
+              <div className="row gap">
+                <button onClick={exportPlan}>Export backup</button>
+                <label className="button">
+                  Import backup
+                  <input type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importPlan(e.target.files[0])} />
+                </label>
+              </div>
+            </section>
+          </div>
+        )}
+      </main>
+    </div>
+  )
+}

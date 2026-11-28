@@ -1,0 +1,404 @@
+import { useEffect, useMemo, useState } from 'react'
+import { CATEGORIES, CATEGORY_BY_ID, type CategoryId } from '../data/knowledge'
+import { GENERIC_TEMPLATES, MERGE_FIELD_HELP, gmailComposeUrl, mailtoUrl, mergeFields, render, vendorInquiryTemplate, type Template } from '../plan'
+import { uid } from '../store'
+import type { AppState, EmailLogEntry, VendorStatus } from '../types'
+import type { Update } from '../App'
+import { STATUSES } from './Vendors'
+
+interface Recipient {
+  key: string
+  kind: 'vendor' | 'guest'
+  id: string
+  name: string
+  email: string
+  contact?: string
+  category?: CategoryId
+  sub: string
+}
+
+type Method = 'smtp' | 'gmail' | 'mailto'
+
+export function Outreach({ state, update }: { state: AppState; update: Update }) {
+  const [audience, setAudience] = useState<'vendor' | 'guest'>('vendor')
+  const [cats, setCats] = useState<CategoryId[]>(['venue'])
+  const [statuses, setStatuses] = useState<VendorStatus[]>(['idea'])
+  const [guestGroup, setGuestGroup] = useState('all')
+  const [tplId, setTplId] = useState('inquiry-auto')
+  const [excluded, setExcluded] = useState<Set<string>>(new Set())
+  const [previewIdx, setPreviewIdx] = useState(0)
+  const [smtp, setSmtp] = useState<{ configured: boolean; from: string | null } | null>(null)
+  const [method, setMethod] = useState<Method>('gmail')
+  const [queue, setQueue] = useState<number | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState<string>('')
+
+  useEffect(() => {
+    fetch('/api/email/status')
+      .then((r) => r.json())
+      .then((s) => {
+        setSmtp(s)
+        if (s.configured) setMethod('smtp')
+      })
+      .catch(() => setSmtp({ configured: false, from: null }))
+  }, [])
+
+  const groups = [...new Set(state.guests.map((g) => g.group).filter(Boolean))]
+
+  const recipients: Recipient[] = useMemo(() => {
+    if (audience === 'guest')
+      return state.guests
+        .filter((g) => g.email && (guestGroup === 'all' || g.group === guestGroup))
+        .map((g) => ({ key: 'g' + g.id, kind: 'guest', id: g.id, name: g.name, email: g.email, contact: g.name, sub: g.group }))
+    return state.vendors
+      .filter((v) => v.email && cats.includes(v.category) && statuses.includes(v.status))
+      .map((v) => ({
+        key: 'v' + v.id,
+        kind: 'vendor',
+        id: v.id,
+        name: v.name,
+        email: v.email,
+        contact: v.contact,
+        category: v.category,
+        sub: `${CATEGORY_BY_ID[v.category].name} · ${v.status}`,
+      }))
+  }, [audience, state.guests, state.vendors, cats, statuses, guestGroup])
+
+  const selected = recipients.filter((r) => !excluded.has(r.key))
+
+  const templates: Template[] = [
+    ...(audience === 'vendor'
+      ? [{ id: 'inquiry-auto', name: 'First inquiry (tailored to each vendor\'s category)', audience: 'vendor' as const, subject: '', body: '' }]
+      : []),
+    ...GENERIC_TEMPLATES.filter((t) => t.audience === audience),
+  ]
+  const activeTplId = templates.some((t) => t.id === tplId) ? tplId : templates[0].id
+
+  /** the base template for a recipient, with user edits applied */
+  const templateFor = (r?: Recipient): Template => {
+    let base: Template
+    if (activeTplId === 'inquiry-auto') base = vendorInquiryTemplate(r?.category ?? cats[0] ?? 'venue')
+    else base = templates.find((t) => t.id === activeTplId)!
+    const o = state.templateOverrides[base.id]
+    return o ? { ...base, ...o } : base
+  }
+  const editingTpl = templateFor(selected[previewIdx] ?? selected[0])
+  const editTpl = (ch: Partial<{ subject: string; body: string }>) =>
+    update((s) => ({
+      ...s,
+      templateOverrides: {
+        ...s.templateOverrides,
+        [editingTpl.id]: { subject: editingTpl.subject, body: editingTpl.body, ...ch },
+      },
+    }))
+  const resetTpl = () =>
+    update((s) => {
+      const t = { ...s.templateOverrides }
+      delete t[editingTpl.id]
+      return { ...s, templateOverrides: t }
+    })
+
+  const build = (r: Recipient) => {
+    const t = templateFor(r)
+    const f = mergeFields(state, { name: r.name, contact: r.contact, category: r.category })
+    return { to: r.email, subject: render(t.subject, f), body: render(t.body, f) }
+  }
+
+  const markSent = (rs: Recipient[], m: Method, subjects: Record<string, string>) => {
+    const now = new Date().toISOString()
+    const entries: EmailLogEntry[] = rs.map((r) => ({ id: uid(), at: now, to: r.email, name: r.name, subject: subjects[r.key], method: m }))
+    const ids = new Set(rs.filter((r) => r.kind === 'vendor').map((r) => r.id))
+    update((s) => ({
+      ...s,
+      emailLog: [...entries, ...s.emailLog].slice(0, 500),
+      vendors: s.vendors.map((v) => (ids.has(v.id) ? { ...v, status: v.status === 'idea' ? 'contacted' : v.status, lastContacted: now } : v)),
+    }))
+  }
+
+  const sendSmtp = async () => {
+    if (!confirm(`Send ${selected.length} individual email(s) now from ${smtp?.from}?`)) return
+    setBusy(true)
+    setResult('')
+    const msgs = selected.map(build)
+    try {
+      const r = await fetch('/api/email/send', {
+        method: 'POST',
+        body: JSON.stringify({ messages: msgs, fromName: state.prefs.myName, replyTo: state.prefs.myEmail }),
+      })
+      const data = await r.json()
+      if (!r.ok) throw new Error(data.error)
+      const okEmails = new Set((data.results as { to: string; ok: boolean }[]).filter((x) => x.ok).map((x) => x.to))
+      const sent = selected.filter((s) => okEmails.has(s.email))
+      markSent(sent, 'smtp', Object.fromEntries(sent.map((s, i) => [s.key, msgs[i].subject])))
+      const failed = (data.results as { to: string; ok: boolean; error?: string }[]).filter((x) => !x.ok)
+      setResult(`Sent ${sent.length}/${msgs.length}.` + (failed.length ? ` Failed: ${failed.map((f) => `${f.to} (${f.error})`).join('; ')}` : ''))
+    } catch (e) {
+      setResult('Error: ' + (e as Error).message)
+    }
+    setBusy(false)
+  }
+
+  const openNextGmail = () => {
+    const i = queue ?? 0
+    const r = selected[i]
+    if (!r) return
+    const m = build(r)
+    window.open(gmailComposeUrl(m.to, m.subject, m.body), '_blank')
+    markSent([r], 'gmail', { [r.key]: m.subject })
+    setQueue(i + 1 >= selected.length ? null : i + 1)
+    setPreviewIdx(Math.min(i + 1, selected.length - 1))
+    if (i + 1 >= selected.length) setResult(`Opened all ${selected.length} drafts in Gmail — review and hit Send in each tab.`)
+  }
+
+  const openMailtoBcc = () => {
+    // non-personalised: render with generic fields
+    const t = templateFor(selected[0])
+    const f = mergeFields(state, { name: '', contact: '', category: selected[0]?.category })
+    const to = state.prefs.myEmail || ''
+    window.location.href = mailtoUrl(to, render(t.subject, f), render(t.body, f), selected.map((s) => s.email).join(','))
+    markSent(selected, 'mailto', Object.fromEntries(selected.map((s) => [s.key, render(t.subject, f)])))
+  }
+
+  const preview = selected[previewIdx] ? build(selected[previewIdx]) : null
+
+  return (
+    <div className="stack">
+      <h1>Outreach</h1>
+      <p className="muted">
+        Pick a group, pick a template, check the preview, send. Each vendor gets their own personalized email (their name, your date, guest
+        count and category-specific questions). Sent vendors move from <i>idea</i> to <i>contacted</i> automatically.
+      </p>
+
+      <div className="grid2 top">
+        <section className="card">
+          <h2>1 · Who</h2>
+          <div className="seg">
+            <button className={audience === 'vendor' ? 'on' : ''} onClick={() => setAudience('vendor')}>
+              Vendors
+            </button>
+            <button className={audience === 'guest' ? 'on' : ''} onClick={() => setAudience('guest')}>
+              Guests
+            </button>
+          </div>
+          {audience === 'vendor' ? (
+            <>
+              <h3>Categories</h3>
+              <div className="chips">
+                {CATEGORIES.filter((c) => c.vendor).map((c) => {
+                  const n = state.vendors.filter((v) => v.category === c.id && v.email).length
+                  return (
+                    <button
+                      key={c.id}
+                      className={'chip small' + (cats.includes(c.id) ? ' on' : '')}
+                      onClick={() => setCats(cats.includes(c.id) ? cats.filter((x) => x !== c.id) : [...cats, c.id])}
+                    >
+                      {c.icon} {c.name} {n > 0 && <small>({n})</small>}
+                    </button>
+                  )
+                })}
+              </div>
+              <h3>Vendor status</h3>
+              <div className="chips">
+                {STATUSES.map((s) => (
+                  <button
+                    key={s}
+                    className={'chip small' + (statuses.includes(s) ? ' on' : '')}
+                    onClick={() => setStatuses(statuses.includes(s) ? statuses.filter((x) => x !== s) : [...statuses, s])}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <label>
+              Guest group
+              <select value={guestGroup} onChange={(e) => setGuestGroup(e.target.value)}>
+                <option value="all">All guests with email</option>
+                {groups.map((g) => (
+                  <option key={g}>{g}</option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <h3>
+            Recipients ({selected.length}/{recipients.length})
+          </h3>
+          {recipients.length === 0 ? (
+            <p className="muted small">
+              No one matches. Add {audience === 'vendor' ? 'vendors with an email address in the Vendors tab' : 'guests with emails in the Guests tab'}.
+            </p>
+          ) : (
+            <ul className="recips">
+              {recipients.map((r) => (
+                <li key={r.key} className={selected[previewIdx]?.key === r.key ? 'on' : ''}>
+                  <input
+                    type="checkbox"
+                    checked={!excluded.has(r.key)}
+                    onChange={() => {
+                      const n = new Set(excluded)
+                      if (n.has(r.key)) n.delete(r.key)
+                      else n.add(r.key)
+                      setExcluded(n)
+                      setQueue(null)
+                    }}
+                  />
+                  <button className="linkish" onClick={() => setPreviewIdx(Math.max(0, selected.findIndex((s) => s.key === r.key)))}>
+                    <b>{r.name}</b> <small className="muted">{r.email}</small>
+                    <small className="muted"> · {r.sub}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="card">
+          <h2>2 · What</h2>
+          <label>
+            Template
+            <select value={activeTplId} onChange={(e) => setTplId(e.target.value)}>
+              {templates.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Subject
+            <input value={editingTpl.subject} onChange={(e) => editTpl({ subject: e.target.value })} />
+          </label>
+          <label>
+            Body {activeTplId === 'inquiry-auto' && <small className="muted">(editing the {CATEGORY_BY_ID[selected[previewIdx]?.category ?? cats[0] ?? 'venue'].name} version)</small>}
+            <textarea rows={14} value={editingTpl.body} onChange={(e) => editTpl({ body: e.target.value })} />
+          </label>
+          <div className="row between wrap">
+            <small className="muted">
+              Merge fields:{' '}
+              {MERGE_FIELD_HELP.map((f) => (
+                <code key={f}>{`{{${f}}}`}</code>
+              ))}
+            </small>
+            {state.templateOverrides[editingTpl.id] && (
+              <button className="ghost" onClick={resetTpl}>
+                Reset template
+              </button>
+            )}
+          </div>
+        </section>
+      </div>
+
+      <section className="card">
+        <div className="row between wrap">
+          <h2>3 · Preview & send</h2>
+          {selected.length > 1 && (
+            <div className="row gap4">
+              <button className="icon" disabled={previewIdx === 0} onClick={() => setPreviewIdx(previewIdx - 1)}>
+                ‹
+              </button>
+              <small>
+                {Math.min(previewIdx + 1, selected.length)} / {selected.length}
+              </small>
+              <button className="icon" disabled={previewIdx >= selected.length - 1} onClick={() => setPreviewIdx(previewIdx + 1)}>
+                ›
+              </button>
+            </div>
+          )}
+        </div>
+        {preview ? (
+          <div className="preview">
+            <div>
+              <span>To</span> {preview.to}
+            </div>
+            <div>
+              <span>Subject</span> <b>{preview.subject}</b>
+            </div>
+            <pre>{preview.body}</pre>
+          </div>
+        ) : (
+          <p className="muted">Select at least one recipient to preview.</p>
+        )}
+        {!state.prefs.myName && <p className="bad small">Tip: add your name in Settings so emails are signed.</p>}
+
+        <div className="methods">
+          <label className={'method' + (method === 'smtp' ? ' on' : '') + (!smtp?.configured ? ' disabled' : '')}>
+            <input type="radio" disabled={!smtp?.configured} checked={method === 'smtp'} onChange={() => setMethod('smtp')} />
+            <div>
+              <b>Send all directly</b>
+              <small>
+                {smtp?.configured
+                  ? `From ${smtp.from}, one personalized email each, paced ~1/sec.`
+                  : 'Not set up — copy .env.example to .env and add a Gmail app password to enable one-click sending.'}
+              </small>
+            </div>
+          </label>
+          <label className={'method' + (method === 'gmail' ? ' on' : '')}>
+            <input type="radio" checked={method === 'gmail'} onChange={() => setMethod('gmail')} />
+            <div>
+              <b>Open each in Gmail</b>
+              <small>Personalized drafts open one per click in new tabs; you press Send in each.</small>
+            </div>
+          </label>
+          <label className={'method' + (method === 'mailto' ? ' on' : '')}>
+            <input type="radio" checked={method === 'mailto'} onChange={() => setMethod('mailto')} />
+            <div>
+              <b>One email, everyone BCC'd</b>
+              <small>Opens your mail app. Same text for all (names not filled in). Best for guests.</small>
+            </div>
+          </label>
+        </div>
+
+        <div className="row gap wrap">
+          {method === 'smtp' && (
+            <button className="primary big" disabled={busy || !selected.length} onClick={sendSmtp}>
+              {busy ? 'Sending…' : `Send ${selected.length} emails`}
+            </button>
+          )}
+          {method === 'gmail' && (
+            <button className="primary big" disabled={!selected.length} onClick={openNextGmail}>
+              {queue == null ? `Open draft 1 of ${selected.length} in Gmail` : `Open next draft (${queue + 1} of ${selected.length})`}
+            </button>
+          )}
+          {method === 'mailto' && (
+            <button className="primary big" disabled={!selected.length} onClick={openMailtoBcc}>
+              Open mail app with {selected.length} BCC
+            </button>
+          )}
+          {result && <span className="small">{result}</span>}
+        </div>
+      </section>
+
+      {state.emailLog.length > 0 && (
+        <section className="card">
+          <h2>Sent log</h2>
+          <div className="tablewrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>To</th>
+                  <th>Subject</th>
+                  <th>How</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.emailLog.slice(0, 50).map((e) => (
+                  <tr key={e.id}>
+                    <td className="small">{new Date(e.at).toLocaleString()}</td>
+                    <td>
+                      {e.name} <small className="muted">{e.to}</small>
+                    </td>
+                    <td className="small">{e.subject}</td>
+                    <td className="small">{e.method}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
