@@ -1,4 +1,5 @@
 import type { CategoryId } from './data/knowledge'
+import type { VenueInfo } from './data/venues'
 
 export type CeremonyType = 'catholic' | 'religious' | 'civil' | 'undecided'
 
@@ -83,4 +84,23 @@ export interface AppState {
   budget: Partial<Record<CategoryId, BudgetLine>>
   emailLog: EmailLogEntry[]
   templateOverrides: Record<string, { subject: string; body: string }>
+  /** starred venue ids */
+  starredVenues: string[]
+  /** your own notes per venue: availability per candidate date, quote, comments */
+  venueNotes: Record<string, VenueNote>
+  /** venues you added yourself */
+  customVenues: VenueInfo[]
+  /** need-to-know articles you've read */
+  readDone: Record<string, boolean>
+  readingStart?: string
+}
+
+export type Availability = 'unknown' | 'free' | 'taken' | 'hold'
+
+export interface VenueNote {
+  availability: Record<string, Availability>
+  note: string
+  quote?: number
+  /** photo you picked as the card image */
+  cover?: string
 }

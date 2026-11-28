@@ -25,4 +25,4 @@ dist-ssr
 
 # wedding planner
 .env
-data/
+/data/

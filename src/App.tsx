@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { usePersistentState } from './store'
 import type { AppState } from './types'
 import { Preferences } from './components/Preferences'
@@ -8,13 +8,18 @@ import { Vendors } from './components/Vendors'
 import { Budget } from './components/Budget'
 import { Outreach } from './components/Outreach'
 import { Guests } from './components/Guests'
+import { Favourites, Venues } from './components/Venues'
+import { Reading } from './components/Reading'
 
 export type Update = (fn: (s: AppState) => AppState) => void
-export type Tab = 'overview' | 'timeline' | 'vendors' | 'budget' | 'outreach' | 'guests' | 'advice' | 'settings'
+export type Tab = 'overview' | 'timeline' | 'venues' | 'favourites' | 'vendors' | 'budget' | 'outreach' | 'guests' | 'reading' | 'advice' | 'settings'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'reading', label: 'Need to know' },
   { id: 'timeline', label: 'Timeline' },
+  { id: 'venues', label: 'Venues' },
+  { id: 'favourites', label: '★ Favourites' },
   { id: 'vendors', label: 'Vendors' },
   { id: 'outreach', label: 'Outreach' },
   { id: 'budget', label: 'Budget' },
@@ -26,7 +31,7 @@ const TABS: { id: Tab; label: string }[] = [
 export default function App() {
   const { state, setState, loaded, saveStatus } = usePersistentState()
   const [tab, setTab] = useState<Tab>('overview')
-  const update: Update = (fn) => setState((s) => fn(s))
+  const update: Update = useCallback((fn) => setState((s) => fn(s)), [setState])
 
   if (!loaded) return <div className="loading">Loading your plan…</div>
 
@@ -73,6 +78,9 @@ export default function App() {
       <main className="main">
         {tab === 'overview' && <Overview state={state} go={setTab} />}
         {tab === 'timeline' && <Timeline state={state} update={update} />}
+        {tab === 'venues' && <Venues state={state} update={update} />}
+        {tab === 'favourites' && <Favourites state={state} update={update} goVenues={() => setTab('venues')} />}
+        {tab === 'reading' && <Reading state={state} update={update} />}
         {tab === 'vendors' && <Vendors state={state} update={update} />}
         {tab === 'budget' && <Budget state={state} update={update} />}
         {tab === 'outreach' && <Outreach state={state} update={update} />}

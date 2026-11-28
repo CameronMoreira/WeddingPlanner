@@ -35,6 +35,10 @@ export const DEFAULT_STATE: AppState = {
   budget: {},
   emailLog: [],
   templateOverrides: {},
+  starredVenues: [],
+  venueNotes: {},
+  customVenues: [],
+  readDone: {},
 }
 
 const LS_KEY = 'wedding-planner-state'

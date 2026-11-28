@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import fs from 'node:fs'
 import path from 'node:path'
 import nodemailer from 'nodemailer'
+import { createPreviewer } from './server/preview.ts'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
 /**
@@ -11,11 +12,13 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
  *   PUT  /api/state      -> save plan to data/plan.json
  *   GET  /api/email/status -> which senders are configured (Gmail SMTP and/or Resend)
  *   POST /api/email/send -> send individual emails via the chosen provider
+ *   GET  /api/preview?url= -> photos, description, prices and PDFs from a venue's website
  * Nothing here is exposed beyond your own machine (dev server binds to localhost).
  */
 function weddingApi(env: Record<string, string>): Plugin {
   const dataDir = path.resolve(process.cwd(), 'data')
   const stateFile = path.join(dataDir, 'plan.json')
+  const preview = createPreviewer(dataDir)
 
   const smtpReady = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS)
   const transporter = smtpReady
@@ -69,6 +72,10 @@ function weddingApi(env: Record<string, string>): Plugin {
             fs.writeFileSync(stateFile + '.tmp', body)
             fs.renameSync(stateFile + '.tmp', stateFile)
             return json(res, 200, { ok: true })
+          }
+          if (url === '/api/preview' && req.method === 'GET') {
+            const q = new URL(req.url!, 'http://localhost').searchParams
+            return json(res, 200, await preview(q.get('url') ?? '', q.get('refresh') === '1'))
           }
           if (url === '/api/email/status' && req.method === 'GET') {
             const providers = [

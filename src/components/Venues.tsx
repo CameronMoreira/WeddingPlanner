@@ -1,0 +1,696 @@
+import { useEffect, useMemo, useState } from 'react'
+import { VENUES, TAX_SERVICE_MULTIPLIER, venueEstimate, type VenueInfo, type VenueType } from '../data/venues'
+import { budgetPlanned, money } from '../plan'
+import { uid } from '../store'
+import type { AppState, Availability, VenueNote } from '../types'
+import type { Update } from '../App'
+
+/* ---------------- live website preview ---------------- */
+
+interface SitePreview {
+  url: string
+  title: string
+  description: string
+  images: string[]
+  prices: string[]
+  documents: { label: string; url: string }[]
+  weddingPage?: string
+  fetchedAt: string
+  error?: string
+}
+
+const previewCache = new Map<string, Promise<SitePreview>>()
+function loadPreview(url: string, refresh = false) {
+  if (refresh) previewCache.delete(url)
+  if (!previewCache.has(url))
+    previewCache.set(
+      url,
+      fetch(`/api/preview?url=${encodeURIComponent(url)}${refresh ? '&refresh=1' : ''}`).then((r) => r.json()),
+    )
+  return previewCache.get(url)!
+}
+
+function usePreview(url?: string) {
+  const [data, setData] = useState<SitePreview | null>(null)
+  const [nonce, setNonce] = useState(0)
+  useEffect(() => {
+    if (!url) return
+    let live = true
+    loadPreview(url, nonce > 0).then((d) => live && setData(d))
+    return () => {
+      live = false
+    }
+  }, [url, nonce])
+  return { data, loading: !!url && !data, refresh: () => setNonce((n) => n + 1) }
+}
+
+function Photo({ src, alt, className }: { src?: string; alt: string; className?: string }) {
+  const [bad, setBad] = useState(false)
+  if (!src || bad) return <div className={'photo placeholder ' + (className ?? '')}>❦</div>
+  return <img className={'photo ' + (className ?? '')} src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} />
+}
+
+/* ---------------- budget helpers ---------------- */
+
+export function venueBudget(state: AppState) {
+  // all-inclusive venues cover venue + catering/bar + rentals lines of the budget
+  return budgetPlanned(state, 'venue') + budgetPlanned(state, 'catering') + budgetPlanned(state, 'rentals')
+}
+
+type Verdict = 'within' | 'stretch' | 'over'
+const VERDICT_LABEL: Record<Verdict, string> = { within: 'Within budget', stretch: 'Stretch (≤20% over)', over: 'Over budget' }
+
+export function assess(v: VenueInfo, state: AppState) {
+  const p = state.prefs
+  const est = venueEstimate(v, p.guests || 70)
+  const target = venueBudget(state)
+  const verdict: Verdict = est.low <= target ? 'within' : est.low <= target * 1.2 ? 'stretch' : 'over'
+  const warnings: string[] = []
+  const lo = p.guestsMin || p.guests
+  const hi = p.guestsMax || p.guests
+  if (v.maxGuests && v.maxGuests < lo) warnings.push(`Holds max ${v.maxGuests} guests`)
+  if (v.minGuests && v.minGuests > hi) warnings.push(`${v.minGuests}-guest minimum`)
+  if (!v.allInclusive) warnings.push('Not all-inclusive: other costs extra')
+  return { est, target, verdict, warnings, fits: !warnings.some((w) => /max|minimum/.test(w)) }
+}
+
+export function allVenues(state: AppState) {
+  return [...VENUES, ...state.customVenues]
+}
+
+const fmtK = (n: number) => '$' + (n / 1000).toFixed(1) + 'k'
+
+/* ---------------- star button ---------------- */
+
+export function StarButton({ id, state, update }: { id: string; state: AppState; update: Update }) {
+  const on = state.starredVenues.includes(id)
+  return (
+    <button
+      className={'star' + (on ? ' on' : '')}
+      title={on ? 'Remove from favourites' : 'Add to favourites'}
+      aria-pressed={on}
+      onClick={(e) => {
+        e.stopPropagation()
+        update((s) => ({ ...s, starredVenues: on ? s.starredVenues.filter((x) => x !== id) : [...s.starredVenues, id] }))
+      }}
+    >
+      {on ? '★' : '☆'}
+    </button>
+  )
+}
+
+/* ---------------- card ---------------- */
+
+function VenueCard({ v, state, update, open }: { v: VenueInfo; state: AppState; update: Update; open: () => void }) {
+  const { data } = usePreview(v.website)
+  const a = assess(v, state)
+  return (
+    <article className="vcard" onClick={open} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && open()}>
+      <div className="vphoto">
+        <Photo src={state.venueNotes[v.id]?.cover ?? data?.images[0]} alt={v.name} />
+        <StarButton id={v.id} state={state} update={update} />
+        <span className="vregion">{v.region}</span>
+      </div>
+      <div className="vbody">
+        <h3>{v.name}</h3>
+        <div className="muted small">{v.area}</div>
+        <div className="vprice">
+          <b>
+            ${v.perPerson[0]}
+            {v.perPerson[1] !== v.perPerson[0] && `–$${v.perPerson[1]}`}
+          </b>{' '}
+          <span className="muted small">per person{v.includesTaxService ? ' incl. tax & service' : ''}</span>
+        </div>
+        <div className="small">
+          ≈ {fmtK(a.est.low)}
+          {a.est.high !== a.est.low && `–${fmtK(a.est.high)}`} all-in for {a.est.billed} guests
+        </div>
+        <div className="tags">
+          <span className={'pill ' + a.verdict}>{VERDICT_LABEL[a.verdict]}</span>
+          {a.warnings.map((w) => (
+            <span key={w} className="pill warn">
+              {w}
+            </span>
+          ))}
+        </div>
+      </div>
+    </article>
+  )
+}
+
+/* ---------------- detail modal ---------------- */
+
+const AVAIL: Availability[] = ['unknown', 'free', 'hold', 'taken']
+const AVAIL_LABEL: Record<Availability, string> = { unknown: 'Not asked', free: 'Available', hold: 'On hold', taken: 'Taken' }
+
+const fmtCand = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+}
+
+export function VenueDetail({ v, state, update, onClose }: { v: VenueInfo; state: AppState; update: Update; onClose: () => void }) {
+  const { data, loading, refresh } = usePreview(v.website)
+  const a = assess(v, state)
+  const p = state.prefs
+  const note: VenueNote = state.venueNotes[v.id] ?? { availability: {}, note: '' }
+  const [imgIdx, setImgIdx] = useState(0)
+  const setNote = (ch: Partial<VenueNote>) => update((s) => ({ ...s, venueNotes: { ...s.venueNotes, [v.id]: { ...note, ...ch } } }))
+  const dates = p.date ? [p.date] : p.candidateDates
+  const inShortlist = state.vendors.some((x) => x.category === 'venue' && x.name.toLowerCase() === v.name.toLowerCase())
+  const imgs = note.cover && data?.images.includes(note.cover) ? [note.cover, ...data.images.filter((x) => x !== note.cover)] : (data?.images ?? [])
+  const counts = [p.guestsMin || p.guests, p.guests, p.guestsMax || p.guests].filter((n, i, arr) => n && arr.indexOf(n) === i)
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+
+  const addToShortlist = () =>
+    update((s) => ({
+      ...s,
+      vendors: [
+        ...s.vendors,
+        {
+          id: uid(),
+          category: 'venue',
+          name: v.name,
+          contact: '',
+          email: '',
+          phone: '',
+          website: v.website ?? '',
+          region: v.region,
+          status: 'idea',
+          notes: `From venue browser. ${v.area}. Listed ~$${v.perPerson[0]}–$${v.perPerson[1]} pp.`,
+        },
+      ],
+    }))
+
+  return (
+    <div className="modal-bg" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={v.name}>
+        <button className="icon close" onClick={onClose} aria-label="Close">
+          ✕
+        </button>
+        <div className="gallery">
+          {loading ? <div className="photo placeholder big">Loading photos from their website…</div> : <Photo src={imgs[imgIdx]} alt={v.name} className="big" />}
+          {imgs.length > 1 && (
+            <div className="thumbs">
+              {imgs.map((src, i) => (
+                <button key={src} className={'thumb' + (i === imgIdx ? ' on' : '')} onClick={() => setImgIdx(i)}>
+                  <Photo src={src} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="row between wrap">
+            {v.website && <small className="muted">Photos shown from {new URL(v.website).host}</small>}
+            {imgs[imgIdx] && imgs[imgIdx] !== note.cover && (
+              <button className="ghost" onClick={() => setNote({ cover: imgs[imgIdx] })}>
+                Use as cover photo
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="row between wrap">
+          <div>
+            <h1>{v.name}</h1>
+            <div className="muted">
+              {v.area} · {v.types.join(' · ')}
+            </div>
+          </div>
+          <div className="row gap">
+            <StarButton id={v.id} state={state} update={update} />
+            {v.website ? (
+              <a className="button" href={data?.weddingPage ?? v.website} target="_blank" rel="noreferrer">
+                {data?.weddingPage ? 'Their wedding page ↗' : 'Website ↗'}
+              </a>
+            ) : (
+              <a className="button" href={`https://www.google.com/search?q=${encodeURIComponent(v.name + ' ' + v.area + ' weddings')}`} target="_blank" rel="noreferrer">
+                Find website ↗
+              </a>
+            )}
+            <button className="primary" disabled={inShortlist} onClick={addToShortlist}>
+              {inShortlist ? 'In vendor shortlist ✓' : 'Add to shortlist to email'}
+            </button>
+          </div>
+        </div>
+        <p>{v.summary}</p>
+
+        <div className="grid2 top">
+          <section>
+            <h3>Price at a glance</h3>
+            <table className="table compact">
+              <tbody>
+                <tr>
+                  <td>Per person (published)</td>
+                  <td>
+                    <b>
+                      ${v.perPerson[0]}
+                      {v.perPerson[1] !== v.perPerson[0] && `–$${v.perPerson[1]}`}
+                    </b>
+                    {v.includesTaxService ? ' incl. tax & service' : ' + service & HST'}
+                  </td>
+                </tr>
+                {counts.map((g) => {
+                  const e = venueEstimate(v, g)
+                  return (
+                    <tr key={g}>
+                      <td>
+                        Est. all-in, {g} guests{e.billed > g ? ` (billed for ${e.billed})` : ''}
+                      </td>
+                      <td>
+                        {money(e.low, p.currency)}
+                        {e.high !== e.low && ` – ${money(e.high, p.currency)}`}
+                      </td>
+                    </tr>
+                  )
+                })}
+                <tr>
+                  <td>Your venue + food + rentals budget</td>
+                  <td>
+                    {money(a.target, p.currency)} <span className={'pill ' + a.verdict}>{VERDICT_LABEL[a.verdict]}</span>
+                  </td>
+                </tr>
+                {(v.minGuests || v.maxGuests) && (
+                  <tr>
+                    <td>Guest limits</td>
+                    <td>
+                      {v.minGuests ? `min ${v.minGuests}` : ''}
+                      {v.minGuests && v.maxGuests ? ' · ' : ''}
+                      {v.maxGuests ? `max ${v.maxGuests}` : ''}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+            <p className="muted small">
+              Estimates add ~18% service and 13% HST (×{TAX_SERVICE_MULTIPLIER.toFixed(2)}) unless the price already includes them. {v.pricingNote}
+            </p>
+          </section>
+          <section>
+            <h3>Food & drink</h3>
+            <ul className="small">
+              {v.food.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+            <h3>Included</h3>
+            <ul className="small">
+              {v.included.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+            <h3>Check before booking</h3>
+            <ul className="small">
+              {[...a.warnings.filter((w) => !v.considerations.includes(w)), ...v.considerations].map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <section className="card soft">
+          <h3>Availability & your notes</h3>
+          {dates.length === 0 ? (
+            <p className="muted small">Add candidate dates in Settings to track which ones this venue has open.</p>
+          ) : (
+            <div className="availgrid">
+              {dates.map((d) => (
+                <label key={d}>
+                  {fmtCand(d)}
+                  <select
+                    className={'avail ' + (note.availability[d] ?? 'unknown')}
+                    value={note.availability[d] ?? 'unknown'}
+                    onChange={(e) => setNote({ availability: { ...note.availability, [d]: e.target.value as Availability } })}
+                  >
+                    {AVAIL.map((x) => (
+                      <option key={x} value={x}>
+                        {AVAIL_LABEL[x]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
+          <p className="muted small">Venues don't publish live calendars — use Outreach ("Venue — are these dates available?") and record their answers here.</p>
+          <div className="grid2">
+            <label>
+              Their quote (total)
+              <input type="number" value={note.quote ?? ''} onChange={(e) => setNote({ quote: e.target.value ? Number(e.target.value) : undefined })} />
+            </label>
+            <label>
+              Notes
+              <textarea rows={2} value={note.note} onChange={(e) => setNote({ note: e.target.value })} placeholder="Tour impressions, contact name, deposit…" />
+            </label>
+          </div>
+        </section>
+
+        {v.website && (
+          <section>
+            <div className="row between">
+              <h3>From their website (live)</h3>
+              <button className="ghost" onClick={refresh}>
+                Refresh
+              </button>
+            </div>
+            {loading && <p className="muted small">Reading their site…</p>}
+            {data?.error && <p className="muted small">Couldn't read the site ({data.error}). Open it directly instead.</p>}
+            {data && !data.error && (
+              <>
+                {data.description.length > 25 && <p className="small">"{data.description}"</p>}
+                {data.prices.length > 0 && (
+                  <>
+                    <b className="small">Prices mentioned on their site</b>
+                    <ul className="small">
+                      {data.prices.map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {data.documents.length > 0 && (
+                  <>
+                    <b className="small">Packages & menus (PDF)</b>
+                    <ul className="small">
+                      {data.documents.map((d) => (
+                        <li key={d.url}>
+                          <a href={d.url} target="_blank" rel="noreferrer">
+                            {d.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {!data.prices.length && !data.documents.length && <p className="muted small">No prices or package PDFs published on their main pages — ask for their package.</p>}
+                <small className="muted">Read {new Date(data.fetchedAt).toLocaleDateString()}</small>
+              </>
+            )}
+          </section>
+        )}
+
+        <section>
+          <h3>Where the pricing comes from</h3>
+          <p className="small">
+            <span className={'pill ' + (v.confidence === 'venue-published' ? 'done' : 'later')}>
+              {v.confidence === 'venue-published' ? 'Published by venue' : v.confidence === 'directory' ? 'Wedding directories' : 'Estimate'}
+            </span>{' '}
+            Researched Nov 2026. Prices change; confirm with the venue.
+          </p>
+          <ul className="small">
+            {v.sources.map((s) => (
+              <li key={s.url}>
+                <a href={s.url} target="_blank" rel="noreferrer">
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {v.custom && (
+            <button
+              className="ghost"
+              onClick={() => {
+                if (!confirm(`Remove ${v.name} from your venues?`)) return
+                update((s) => ({ ...s, customVenues: s.customVenues.filter((x) => x.id !== v.id), starredVenues: s.starredVenues.filter((x) => x !== v.id) }))
+                onClose()
+              }}
+            >
+              Remove this venue
+            </button>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- add your own ---------------- */
+
+function AddVenue({ state, update, done }: { state: AppState; update: Update; done: () => void }) {
+  const regions = state.prefs.regions.length ? state.prefs.regions : ['Ottawa']
+  const [f, setF] = useState({ name: '', website: '', region: regions[0], area: '', low: '', high: '', min: '', allIn: true })
+  const save = () => {
+    const v: VenueInfo = {
+      id: 'custom-' + uid(),
+      custom: true,
+      name: f.name.trim(),
+      website: f.website.trim() ? (f.website.startsWith('http') ? f.website.trim() : 'https://' + f.website.trim()) : undefined,
+      region: f.region,
+      area: f.area || f.region,
+      types: [],
+      perPerson: [Number(f.low) || 0, Number(f.high || f.low) || 0],
+      minGuests: f.min ? Number(f.min) : undefined,
+      allInclusive: f.allIn,
+      summary: 'Added by you.',
+      included: [],
+      food: [],
+      considerations: ['Confirm pricing, minimums and what is included'],
+      pricingNote: 'Entered by you.',
+      confidence: 'estimate',
+      sources: f.website ? [{ label: 'Website', url: f.website.startsWith('http') ? f.website : 'https://' + f.website }] : [],
+    }
+    update((s) => ({ ...s, customVenues: [...s.customVenues, v] }))
+    done()
+  }
+  return (
+    <section className="card">
+      <h2>Add a venue</h2>
+      <p className="muted small">Paste their website and the app pulls photos, prices and package PDFs from it.</p>
+      <div className="grid3">
+        <label>
+          Name *<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+        </label>
+        <label>
+          Website<input value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} placeholder="https://…" />
+        </label>
+        <label>
+          Region
+          <select value={f.region} onChange={(e) => setF({ ...f, region: e.target.value })}>
+            {regions.map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Area / city<input value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })} />
+        </label>
+        <label>
+          $ per person (low)<input type="number" value={f.low} onChange={(e) => setF({ ...f, low: e.target.value })} />
+        </label>
+        <label>
+          $ per person (high)<input type="number" value={f.high} onChange={(e) => setF({ ...f, high: e.target.value })} />
+        </label>
+        <label>
+          Minimum guests<input type="number" value={f.min} onChange={(e) => setF({ ...f, min: e.target.value })} />
+        </label>
+      </div>
+      <label className="check">
+        <input type="checkbox" checked={f.allIn} onChange={(e) => setF({ ...f, allIn: e.target.checked })} /> All-inclusive (food, bar, rentals)
+      </label>
+      <div className="row gap">
+        <button className="primary" disabled={!f.name.trim()} onClick={save}>
+          Add venue
+        </button>
+        <button className="ghost" onClick={done}>
+          Cancel
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/* ---------------- pages ---------------- */
+
+type Sort = 'price' | 'name'
+
+export function Venues({ state, update }: { state: AppState; update: Update }) {
+  const p = state.prefs
+  const [region, setRegion] = useState('all')
+  const [withinOnly, setWithinOnly] = useState(false)
+  const [fitsOnly, setFitsOnly] = useState(false)
+  const [type, setType] = useState<VenueType | 'all'>('all')
+  const [sort, setSort] = useState<Sort>('price')
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  const venues = allVenues(state)
+  const target = venueBudget(state)
+  const perGuestAllIn = target / (p.guests || 70)
+
+  const shown = useMemo(
+    () =>
+      venues
+        .filter((v) => region === 'all' || v.region === region)
+        .filter((v) => type === 'all' || v.types.includes(type))
+        .map((v) => ({ v, a: assess(v, state) }))
+        .filter(({ a }) => !withinOnly || a.verdict !== 'over')
+        .filter(({ a }) => !fitsOnly || a.fits)
+        .sort((x, y) => (sort === 'price' ? x.a.est.low - y.a.est.low : x.v.name.localeCompare(y.v.name))),
+    [venues, region, type, withinOnly, fitsOnly, sort, state],
+  )
+  const types = [...new Set(venues.flatMap((v) => v.types))]
+  const open = venues.find((v) => v.id === openId)
+
+  return (
+    <div className="stack">
+      <div className="row between wrap">
+        <h1>Venues</h1>
+        <button onClick={() => setAdding(true)}>+ Add a venue</button>
+      </div>
+      <p className="muted">
+        Your venue + food + bar + rentals budget is <b>{money(target, p.currency)}</b> ≈ {money(perGuestAllIn, p.currency)} per guest all-in for {p.guests}{' '}
+        guests, which is about <b>{money(perGuestAllIn / TAX_SERVICE_MULTIPLIER, p.currency)} per person</b> on a venue's price list before ~18% service
+        and 13% HST. Tap a venue for photos, food, pricing and availability; ☆ to save it to Favourites.
+      </p>
+
+      {adding && <AddVenue state={state} update={update} done={() => setAdding(false)} />}
+
+      <div className="filters">
+        <div className="seg">
+          {['all', ...new Set(venues.map((v) => v.region))].map((r) => (
+            <button key={r} className={region === r ? 'on' : ''} onClick={() => setRegion(r)}>
+              {r === 'all' ? 'All regions' : r}
+            </button>
+          ))}
+        </div>
+        <select value={type} onChange={(e) => setType(e.target.value as VenueType | 'all')} aria-label="Venue type">
+          <option value="all">All types</option>
+          {types.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+        <label className="check">
+          <input type="checkbox" checked={withinOnly} onChange={(e) => setWithinOnly(e.target.checked)} /> Within budget or a stretch
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={fitsOnly} onChange={(e) => setFitsOnly(e.target.checked)} /> Fits {p.guestsMin && p.guestsMax ? `${p.guestsMin}–${p.guestsMax}` : p.guests} guests
+        </label>
+        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
+          <option value="price">Lowest estimate first</option>
+          <option value="name">Name</option>
+        </select>
+      </div>
+
+      <div className="vgrid">
+        {shown.map(({ v }) => (
+          <VenueCard key={v.id} v={v} state={state} update={update} open={() => setOpenId(v.id)} />
+        ))}
+      </div>
+      {shown.length === 0 && <p className="muted">No venues match these filters.</p>}
+      {open && <VenueDetail v={open} state={state} update={update} onClose={() => setOpenId(null)} />}
+    </div>
+  )
+}
+
+export function Favourites({ state, update, goVenues }: { state: AppState; update: Update; goVenues: () => void }) {
+  const p = state.prefs
+  const [openId, setOpenId] = useState<string | null>(null)
+  const venues = allVenues(state).filter((v) => state.starredVenues.includes(v.id))
+  const dates = p.date ? [p.date] : p.candidateDates
+  const open = venues.find((v) => v.id === openId)
+
+  if (!venues.length)
+    return (
+      <div className="stack">
+        <h1>Favourites</h1>
+        <section className="card">
+          <p>No favourites yet. Tap ☆ on any venue to save it here and compare side by side.</p>
+          <button className="primary" onClick={goVenues}>
+            Browse venues
+          </button>
+        </section>
+      </div>
+    )
+
+  return (
+    <div className="stack">
+      <h1>Favourites</h1>
+      <p className="muted">Your starred venues side by side. Record availability and quotes as replies come in.</p>
+      <section className="card">
+        <div className="tablewrap">
+          <table className="table favs">
+            <thead>
+              <tr>
+                <th>Venue</th>
+                <th>Per person</th>
+                <th>Est. all-in ({p.guests})</th>
+                <th>Budget</th>
+                {dates.map((d) => (
+                  <th key={d}>{fmtCand(d)}</th>
+                ))}
+                <th>Their quote</th>
+                <th>Notes</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {venues.map((v) => {
+                const a = assess(v, state)
+                const n = state.venueNotes[v.id]
+                return (
+                  <tr key={v.id}>
+                    <td>
+                      <button className="linkish favname" onClick={() => setOpenId(v.id)}>
+                        <FavThumb v={v} state={state} />
+                        <span>
+                          <b>{v.name}</b>
+                          <small className="muted">
+                            {v.region} · {v.area}
+                          </small>
+                        </span>
+                      </button>
+                    </td>
+                    <td>
+                      ${v.perPerson[0]}
+                      {v.perPerson[1] !== v.perPerson[0] && `–$${v.perPerson[1]}`}
+                    </td>
+                    <td>
+                      {fmtK(a.est.low)}
+                      {a.est.high !== a.est.low && `–${fmtK(a.est.high)}`}
+                    </td>
+                    <td>
+                      <span className={'pill ' + a.verdict}>{VERDICT_LABEL[a.verdict]}</span>
+                      {a.warnings
+                        .filter((w) => /max|minimum/.test(w))
+                        .map((w) => (
+                          <span key={w} className="pill warn">
+                            {w}
+                          </span>
+                        ))}
+                    </td>
+                    {dates.map((d) => {
+                      const av = n?.availability[d] ?? 'unknown'
+                      return (
+                        <td key={d}>
+                          <span className={'avail-chip ' + av}>{AVAIL_LABEL[av]}</span>
+                        </td>
+                      )
+                    })}
+                    <td>{n?.quote ? money(n.quote, p.currency) : <span className="muted">—</span>}</td>
+                    <td className="small">{n?.note || <span className="muted">—</span>}</td>
+                    <td>
+                      <StarButton id={v.id} state={state} update={update} />
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <div className="vgrid">
+        {venues.map((v) => (
+          <VenueCard key={v.id} v={v} state={state} update={update} open={() => setOpenId(v.id)} />
+        ))}
+      </div>
+      {open && <VenueDetail v={open} state={state} update={update} onClose={() => setOpenId(null)} />}
+    </div>
+  )
+}
+
+function FavThumb({ v, state }: { v: VenueInfo; state: AppState }) {
+  const { data } = usePreview(v.website)
+  return <Photo src={state.venueNotes[v.id]?.cover ?? data?.images[0]} alt="" className="mini" />
+}
