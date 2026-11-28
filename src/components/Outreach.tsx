@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CATEGORIES, CATEGORY_BY_ID, type CategoryId } from '../data/knowledge'
-import { GENERIC_TEMPLATES, MERGE_FIELD_HELP, gmailComposeUrl, mailtoUrl, mergeFields, render, vendorInquiryTemplate, type Template } from '../plan'
+import { SPECIFIC_TEMPLATES, GENERIC_TEMPLATES, MERGE_FIELD_HELP, gmailComposeUrl, mailtoUrl, mergeFields, render, vendorInquiryTemplate, type Template } from '../plan'
 import { uid } from '../store'
 import type { AppState, EmailLogEntry, VendorStatus } from '../types'
 import type { Update } from '../App'
@@ -14,10 +14,16 @@ interface Recipient {
   email: string
   contact?: string
   category?: CategoryId
+  region?: string
   sub: string
 }
 
-type Method = 'smtp' | 'gmail' | 'mailto'
+type Method = 'smtp' | 'resend' | 'gmail' | 'mailto'
+interface Provider {
+  id: 'smtp' | 'resend'
+  label: string
+  from: string
+}
 
 export function Outreach({ state, update }: { state: AppState; update: Update }) {
   const [audience, setAudience] = useState<'vendor' | 'guest'>('vendor')
@@ -27,7 +33,9 @@ export function Outreach({ state, update }: { state: AppState; update: Update })
   const [tplId, setTplId] = useState('inquiry-auto')
   const [excluded, setExcluded] = useState<Set<string>>(new Set())
   const [previewIdx, setPreviewIdx] = useState(0)
-  const [smtp, setSmtp] = useState<{ configured: boolean; from: string | null } | null>(null)
+  const [providers, setProviders] = useState<Provider[]>([])
+  const [regionFilter, setRegionFilter] = useState('all')
+  const regions = state.prefs.regions
   const [method, setMethod] = useState<Method>('gmail')
   const [queue, setQueue] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -36,11 +44,11 @@ export function Outreach({ state, update }: { state: AppState; update: Update })
   useEffect(() => {
     fetch('/api/email/status')
       .then((r) => r.json())
-      .then((s) => {
-        setSmtp(s)
-        if (s.configured) setMethod('smtp')
+      .then((s: { providers: Provider[] }) => {
+        setProviders(s.providers)
+        if (s.providers.length) setMethod(s.providers[0].id)
       })
-      .catch(() => setSmtp({ configured: false, from: null }))
+      .catch(() => setProviders([]))
   }, [])
 
   const groups = [...new Set(state.guests.map((g) => g.group).filter(Boolean))]
@@ -51,7 +59,7 @@ export function Outreach({ state, update }: { state: AppState; update: Update })
         .filter((g) => g.email && (guestGroup === 'all' || g.group === guestGroup))
         .map((g) => ({ key: 'g' + g.id, kind: 'guest', id: g.id, name: g.name, email: g.email, contact: g.name, sub: g.group }))
     return state.vendors
-      .filter((v) => v.email && cats.includes(v.category) && statuses.includes(v.status))
+      .filter((v) => v.email && cats.includes(v.category) && statuses.includes(v.status) && (regionFilter === 'all' || v.region === regionFilter))
       .map((v) => ({
         key: 'v' + v.id,
         kind: 'vendor',
@@ -60,19 +68,24 @@ export function Outreach({ state, update }: { state: AppState; update: Update })
         email: v.email,
         contact: v.contact,
         category: v.category,
-        sub: `${CATEGORY_BY_ID[v.category].name} · ${v.status}`,
+        region: v.region,
+        sub: `${CATEGORY_BY_ID[v.category].name}${v.region ? ' · ' + v.region : ''} · ${v.status}`,
       }))
-  }, [audience, state.guests, state.vendors, cats, statuses, guestGroup])
+  }, [audience, state.guests, state.vendors, cats, statuses, guestGroup, regionFilter])
 
-  const selected = recipients.filter((r) => !excluded.has(r.key))
 
   const templates: Template[] = [
     ...(audience === 'vendor'
       ? [{ id: 'inquiry-auto', name: 'First inquiry (tailored to each vendor\'s category)', audience: 'vendor' as const, subject: '', body: '' }]
       : []),
+    ...SPECIFIC_TEMPLATES.filter((t) => t.audience === audience && (!t.categories || t.categories.some((c) => cats.includes(c)))),
     ...GENERIC_TEMPLATES.filter((t) => t.audience === audience),
   ]
   const activeTplId = templates.some((t) => t.id === tplId) ? tplId : templates[0].id
+  /** special templates (church, venue packages, catering) only go to vendors in their own category */
+  const tplCats = templates.find((t) => t.id === activeTplId)?.categories
+  const fits = (r: Recipient) => !tplCats || (!!r.category && tplCats.includes(r.category))
+  const selected = recipients.filter((r) => !excluded.has(r.key) && fits(r))
 
   /** the base template for a recipient, with user edits applied */
   const templateFor = (r?: Recipient): Template => {
@@ -100,7 +113,7 @@ export function Outreach({ state, update }: { state: AppState; update: Update })
 
   const build = (r: Recipient) => {
     const t = templateFor(r)
-    const f = mergeFields(state, { name: r.name, contact: r.contact, category: r.category })
+    const f = mergeFields(state, { name: r.name, contact: r.contact, category: r.category, region: r.region })
     return { to: r.email, subject: render(t.subject, f), body: render(t.body, f) }
   }
 
@@ -115,21 +128,27 @@ export function Outreach({ state, update }: { state: AppState; update: Update })
     }))
   }
 
-  const sendSmtp = async () => {
-    if (!confirm(`Send ${selected.length} individual email(s) now from ${smtp?.from}?`)) return
+  const provider = providers.find((p) => p.id === method)
+  const since = Date.now() - 86400000
+  const gmailSent24h = state.emailLog.filter((e) => e.method === 'smtp' && new Date(e.at).getTime() > since).length
+  const sendDirect = async () => {
+    if (!provider) return
+    if (provider.id === 'smtp' && gmailSent24h + selected.length > 450)
+      if (!confirm(`Gmail allows about 500 recipients per 24 hours and you've sent ${gmailSent24h} already. Send anyway?`)) return
+    if (!confirm(`Send ${selected.length} individual email(s) now via ${provider.label} from ${provider.from}?`)) return
     setBusy(true)
     setResult('')
     const msgs = selected.map(build)
     try {
       const r = await fetch('/api/email/send', {
         method: 'POST',
-        body: JSON.stringify({ messages: msgs, fromName: state.prefs.myName, replyTo: state.prefs.myEmail }),
+        body: JSON.stringify({ messages: msgs, fromName: state.prefs.myName, replyTo: state.prefs.myEmail, provider: provider.id }),
       })
       const data = await r.json()
       if (!r.ok) throw new Error(data.error)
       const okEmails = new Set((data.results as { to: string; ok: boolean }[]).filter((x) => x.ok).map((x) => x.to))
       const sent = selected.filter((s) => okEmails.has(s.email))
-      markSent(sent, 'smtp', Object.fromEntries(sent.map((s, i) => [s.key, msgs[i].subject])))
+      markSent(sent, provider.id, Object.fromEntries(sent.map((s) => [s.key, msgs[selected.indexOf(s)].subject])))
       const failed = (data.results as { to: string; ok: boolean; error?: string }[]).filter((x) => !x.ok)
       setResult(`Sent ${sent.length}/${msgs.length}.` + (failed.length ? ` Failed: ${failed.map((f) => `${f.to} (${f.error})`).join('; ')}` : ''))
     } catch (e) {
@@ -197,6 +216,18 @@ export function Outreach({ state, update }: { state: AppState; update: Update })
                   )
                 })}
               </div>
+              {regions.length > 0 && (
+                <>
+                  <h3>Region</h3>
+                  <div className="chips">
+                    {['all', ...regions].map((r) => (
+                      <button key={r} className={'chip small' + (regionFilter === r ? ' on' : '')} onClick={() => setRegionFilter(r)}>
+                        {r === 'all' ? 'All regions' : r}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               <h3>Vendor status</h3>
               <div className="chips">
                 {STATUSES.map((s) => (
@@ -232,7 +263,7 @@ export function Outreach({ state, update }: { state: AppState; update: Update })
           ) : (
             <ul className="recips">
               {recipients.map((r) => (
-                <li key={r.key} className={selected[previewIdx]?.key === r.key ? 'on' : ''}>
+                <li key={r.key} className={(selected[previewIdx]?.key === r.key ? 'on' : '') + (fits(r) ? '' : ' skip')} title={fits(r) ? '' : 'This template is for a different category'}>
                   <input
                     type="checkbox"
                     checked={!excluded.has(r.key)}
@@ -323,17 +354,27 @@ export function Outreach({ state, update }: { state: AppState; update: Update })
         {!state.prefs.myName && <p className="bad small">Tip: add your name in Settings so emails are signed.</p>}
 
         <div className="methods">
-          <label className={'method' + (method === 'smtp' ? ' on' : '') + (!smtp?.configured ? ' disabled' : '')}>
-            <input type="radio" disabled={!smtp?.configured} checked={method === 'smtp'} onChange={() => setMethod('smtp')} />
-            <div>
-              <b>Send all directly</b>
-              <small>
-                {smtp?.configured
-                  ? `From ${smtp.from}, one personalized email each, paced ~1/sec.`
-                  : 'Not set up — copy .env.example to .env and add a Gmail app password to enable one-click sending.'}
-              </small>
-            </div>
-          </label>
+          {providers.map((pv) => (
+            <label key={pv.id} className={'method' + (method === pv.id ? ' on' : '')}>
+              <input type="radio" checked={method === pv.id} onChange={() => setMethod(pv.id)} />
+              <div>
+                <b>Send all via {pv.label}</b>
+                <small>
+                  From {pv.from}, one personalized email each, about one per second.
+                  {pv.id === 'smtp' && ` ${gmailSent24h} sent in the last 24 h (limit ≈ 500).`}
+                </small>
+              </div>
+            </label>
+          ))}
+          {providers.length === 0 && (
+            <label className="method disabled">
+              <input type="radio" disabled />
+              <div>
+                <b>Send all directly</b>
+                <small>Not set up. Copy .env.example to .env and add a Gmail app password (or Resend key) to send with one click.</small>
+              </div>
+            </label>
+          )}
           <label className={'method' + (method === 'gmail' ? ' on' : '')}>
             <input type="radio" checked={method === 'gmail'} onChange={() => setMethod('gmail')} />
             <div>
@@ -351,9 +392,9 @@ export function Outreach({ state, update }: { state: AppState; update: Update })
         </div>
 
         <div className="row gap wrap">
-          {method === 'smtp' && (
-            <button className="primary big" disabled={busy || !selected.length} onClick={sendSmtp}>
-              {busy ? 'Sending…' : `Send ${selected.length} emails`}
+          {provider && (
+            <button className="primary big" disabled={busy || !selected.length} onClick={sendDirect}>
+              {busy ? 'Sending…' : `Send ${selected.length} emails via ${provider.label}`}
             </button>
           )}
           {method === 'gmail' && (

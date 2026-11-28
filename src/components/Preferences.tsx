@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { CATEGORIES, type CategoryId } from '../data/knowledge'
 import { money, octoberDates } from '../plan'
 import type { AppState, Prefs } from '../types'
@@ -6,6 +7,15 @@ import type { Update } from '../App'
 export function Preferences({ state, update, onboarding }: { state: AppState; update: Update; onboarding?: boolean }) {
   const p = state.prefs
   const set = <K extends keyof Prefs>(k: K, v: Prefs[K]) => update((s) => ({ ...s, prefs: { ...s.prefs, [k]: v } }))
+  const [regionsText, setRegionsText] = useState(p.regions.join(', '))
+  const toggleDate = (iso: string) =>
+    set('candidateDates', p.candidateDates.includes(iso) ? p.candidateDates.filter((d) => d !== iso) : [...p.candidateDates, iso].sort())
+  const setRange = (k: 'guestsMin' | 'guestsMax', v: number) =>
+    update((s) => {
+      const n = { ...s.prefs, [k]: v }
+      if (n.guestsMin && n.guestsMax) n.guests = Math.round((n.guestsMin + n.guestsMax) / 2)
+      return { ...s, prefs: n }
+    })
   const togglePriority = (id: CategoryId) =>
     set('priorities', p.priorities.includes(id) ? p.priorities.filter((x) => x !== id) : [...p.priorities, id].slice(-3))
 
@@ -69,17 +79,28 @@ export function Preferences({ state, update, onboarding }: { state: AppState; up
             </select>
           </label>
         </div>
-        <details className="datehelper">
-          <summary>October 2027 weekend dates at a glance</summary>
-          <div className="chips">
-            {octoberDates(p.country).map((d) => (
-              <button key={d.iso} className={'chip' + (p.date === d.iso ? ' on' : '')} onClick={() => set('date', d.iso)} title={d.note}>
-                <b>{d.label}</b>
-                <small>{d.note}</small>
-              </button>
-            ))}
-          </div>
-        </details>
+        <label>
+          Regions you're comparing (comma separated)
+          <input
+            value={regionsText}
+            onChange={(e) => setRegionsText(e.target.value)}
+            onBlur={() => set('regions', regionsText.split(',').map((r) => r.trim()).filter(Boolean))}
+            placeholder="e.g. Ottawa, GTA"
+          />
+        </label>
+        <h3>Candidate dates</h3>
+        <p className="muted small">
+          Pick every October 2027 date you'd accept. Church and venue emails list all of them so each place can tell you which are free. Deadlines
+          use the earliest one until you set a final date above.
+        </p>
+        <div className="chips">
+          {octoberDates(p.country).map((d) => (
+            <button key={d.iso} className={'chip' + (p.candidateDates.includes(d.iso) ? ' on' : '')} onClick={() => toggleDate(d.iso)} title={d.note}>
+              <b>{d.label}</b>
+              <small>{d.note}</small>
+            </button>
+          ))}
+        </div>
         <div className="toggles">
           <label className="check">
             <input type="checkbox" checked={p.openToFridaySunday} onChange={(e) => set('openToFridaySunday', e.target.checked)} />
@@ -109,10 +130,19 @@ export function Preferences({ state, update, onboarding }: { state: AppState; up
             </select>
           </label>
           <label>
-            Estimated guests
+            Guests (planning number)
             <input type="number" min={0} value={p.guests || ''} onChange={(e) => set('guests', Number(e.target.value))} />
           </label>
+          <label>
+            Guest range — low
+            <input type="number" min={0} value={p.guestsMin || ''} onChange={(e) => setRange('guestsMin', Number(e.target.value))} />
+          </label>
+          <label>
+            Guest range — high
+            <input type="number" min={0} value={p.guestsMax || ''} onChange={(e) => setRange('guestsMax', Number(e.target.value))} />
+          </label>
         </div>
+        <p className="muted small">Emails quote the range (e.g. "60–80 guests"); budgets use the planning number.</p>
         {p.budget > 0 && p.guests > 0 && (
           <p className="muted">
             ≈ {money(p.budget / p.guests, p.currency)} per guest. Recent surveys put the average wedding around $34–36k USD total and catering
@@ -133,6 +163,12 @@ export function Preferences({ state, update, onboarding }: { state: AppState; up
               <option value="civil">Civil / non-religious</option>
             </select>
           </label>
+          {p.ceremonyType === 'catholic' && (
+            <label>
+              Your home parish (used in church emails)
+              <input value={p.homeParish} onChange={(e) => set('homeParish', e.target.value)} placeholder="e.g. St. Patrick's Basilica, Ottawa" />
+            </label>
+          )}
           <label>
             Style / vibe (used in emails)
             <input value={p.style} onChange={(e) => set('style', e.target.value)} placeholder="e.g. classic, rustic barn, elegant black-tie" />

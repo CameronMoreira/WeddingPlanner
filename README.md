@@ -13,11 +13,14 @@ Open http://localhost:5317. Your plan is saved to `data/plan.json` (gitignored) 
 
 ## Sending email
 
-Three ways, chosen on the Outreach tab:
+Choose on the Outreach tab:
 
-1. **Open each in Gmail** (works out of the box) — personalized drafts open one per click; you press Send.
-2. **One email, everyone BCC'd** — opens your mail app; same text for everyone (good for guests).
-3. **Send all directly** — copy `.env.example` to `.env`, add a Gmail app password, restart `npm run dev`. Sends one personalized email per recipient, about one per second.
+1. **Send all via Gmail** (recommended): copy `.env.example` to `.env`, add a Gmail app password, restart `npm run dev`. One personalized email per recipient from your own address, about one per second. Personal Gmail allows roughly 500 recipients per 24 hours; the app tracks this.
+2. **Send all via Resend**: needs a domain verified in Resend (Resend can't send "from" a @gmail.com address). Add `RESEND_API_KEY` and `RESEND_FROM` to `.env`; replies go to the reply-to address in Settings.
+3. **Open each in Gmail**: works with no setup. Personalized drafts open one per click; you press Send.
+4. **One email, everyone BCC'd**: opens your mail app with the same text for everyone (good for guests).
+
+Templates for churches (with cross-diocese marriage-prep questions), venue date checks, venue packages and catering are built in. Vendors can be tagged by region (e.g. Ottawa / GTA) and emailed per region.
 
 ## Where the numbers come from
 

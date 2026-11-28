@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CATEGORIES, CATEGORY_BY_ID, type CategoryId } from '../data/knowledge'
-import { budgetPlanned, categoryPlans, fmtDate, money, mergeFields, render, vendorSearchLinks } from '../plan'
+import { budgetPlanned, categoryPlans, fmtDate, money, mergeFields, regionLocation, render, vendorSearchLinks } from '../plan'
 import { uid } from '../store'
 import type { AppState, Vendor, VendorStatus } from '../types'
 import type { Update } from '../App'
@@ -8,9 +8,10 @@ import { URGENCY_LABEL } from './Overview'
 
 export const STATUSES: VendorStatus[] = ['idea', 'contacted', 'replied', 'quoted', 'booked', 'declined']
 
-const blank = (category: CategoryId): Vendor => ({
+const blank = (category: CategoryId, region?: string): Vendor => ({
   id: uid(),
   category,
+  region,
   name: '',
   contact: '',
   email: '',
@@ -23,16 +24,18 @@ const blank = (category: CategoryId): Vendor => ({
 export function Vendors({ state, update }: { state: AppState; update: Update }) {
   const plans = categoryPlans(state)
   const [sel, setSel] = useState<CategoryId>(plans.find((p) => p.urgency !== 'done')?.id ?? 'venue')
-  const [draft, setDraft] = useState<Vendor>(blank(sel))
+  const regions = state.prefs.regions
+  const [draft, setDraft] = useState<Vendor>(blank(sel, regions[0]))
+  const [regionFilter, setRegionFilter] = useState('all')
   const [bulk, setBulk] = useState('')
   const cat = CATEGORY_BY_ID[sel]
   const plan = plans.find((p) => p.id === sel)
-  const vendors = state.vendors.filter((v) => v.category === sel)
+  const vendors = state.vendors.filter((v) => v.category === sel && (regionFilter === 'all' || v.region === regionFilter))
   const fields = mergeFields(state, { name: '', category: sel })
 
   const pick = (id: CategoryId) => {
     setSel(id)
-    setDraft(blank(id))
+    setDraft(blank(id, draft.region))
   }
   const patch = (id: string, ch: Partial<Vendor>) =>
     update((s) => ({ ...s, vendors: s.vendors.map((v) => (v.id === id ? { ...v, ...ch } : v)) }))
@@ -42,7 +45,7 @@ export function Vendors({ state, update }: { state: AppState; update: Update }) 
   const add = () => {
     if (!draft.name.trim()) return
     update((s) => ({ ...s, vendors: [...s.vendors, { ...draft, category: sel }] }))
-    setDraft(blank(sel))
+    setDraft(blank(sel, draft.region))
   }
   const importBulk = () => {
     // one per line: name, email, contact, phone, website  (comma or tab separated)
@@ -50,7 +53,7 @@ export function Vendors({ state, update }: { state: AppState; update: Update }) 
       .split(/\r?\n/)
       .map((l) => l.split(/\t|,/).map((x) => x.trim()))
       .filter((r) => r[0])
-      .map((r) => ({ ...blank(sel), name: r[0], email: r[1] || '', contact: r[2] || '', phone: r[3] || '', website: r[4] || '' }))
+      .map((r) => ({ ...blank(sel, draft.region), name: r[0], email: r[1] || '', contact: r[2] || '', phone: r[3] || '', website: r[4] || '' }))
     update((s) => ({ ...s, vendors: [...s.vendors, ...rows] }))
     setBulk('')
   }
@@ -99,16 +102,18 @@ export function Vendors({ state, update }: { state: AppState; update: Update }) 
                 {money(budgetPlanned(state, sel), state.prefs.currency)} <small className="muted">({cat.budgetPct}%)</small>
               </b>
             </div>
-            <div>
-              <span>Find vendors</span>
-              <b className="links">
-                {vendorSearchLinks(sel, state.prefs.location).map((l) => (
-                  <a key={l.label} href={l.url} target="_blank" rel="noreferrer">
-                    {l.label}
-                  </a>
-                ))}
-              </b>
-            </div>
+            {(regions.length ? regions : [undefined]).map((r) => (
+              <div key={r ?? 'home'}>
+                <span>Find vendors{r ? ` · ${r}` : ''}</span>
+                <b className="links">
+                  {vendorSearchLinks(sel, regionLocation(r, state.prefs)).map((l) => (
+                    <a key={l.label} href={l.url} target="_blank" rel="noreferrer">
+                      {l.label}
+                    </a>
+                  ))}
+                </b>
+              </div>
+            ))}
           </div>
           <div className="grid2 top">
             {cat.questions.length > 0 && (
@@ -133,7 +138,18 @@ export function Vendors({ state, update }: { state: AppState; update: Update }) 
         </section>
 
         <section className="card">
-          <h2>Your shortlist ({vendors.length})</h2>
+          <div className="row between wrap">
+            <h2>Your shortlist ({vendors.length})</h2>
+            {regions.length > 0 && (
+              <div className="seg">
+                {['all', ...regions].map((r) => (
+                  <button key={r} className={regionFilter === r ? 'on' : ''} onClick={() => setRegionFilter(r)}>
+                    {r === 'all' ? 'All regions' : r}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           {vendors.length > 0 && (
             <div className="tablewrap">
               <table className="table">
@@ -153,6 +169,14 @@ export function Vendors({ state, update }: { state: AppState; update: Update }) 
                       <td>
                         <input value={v.name} onChange={(e) => patch(v.id, { name: e.target.value })} />
                         <input className="sub" placeholder="contact name" value={v.contact} onChange={(e) => patch(v.id, { contact: e.target.value })} />
+                        {regions.length > 0 && (
+                          <select className="sub" value={v.region ?? ''} onChange={(e) => patch(v.id, { region: e.target.value || undefined })}>
+                            <option value="">— region —</option>
+                            {regions.map((r) => (
+                              <option key={r}>{r}</option>
+                            ))}
+                          </select>
+                        )}
                         {v.website && (
                           <a className="small" href={v.website.startsWith('http') ? v.website : 'https://' + v.website} target="_blank" rel="noreferrer">
                             website ↗
@@ -195,6 +219,13 @@ export function Vendors({ state, update }: { state: AppState; update: Update }) 
             <input placeholder="Email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
             <input placeholder="Contact name" value={draft.contact} onChange={(e) => setDraft({ ...draft, contact: e.target.value })} />
             <input placeholder="Website" value={draft.website} onChange={(e) => setDraft({ ...draft, website: e.target.value })} />
+            {regions.length > 0 && (
+              <select value={draft.region ?? ''} onChange={(e) => setDraft({ ...draft, region: e.target.value || undefined })}>
+                {regions.map((r) => (
+                  <option key={r}>{r}</option>
+                ))}
+              </select>
+            )}
             <button className="primary" onClick={add} disabled={!draft.name.trim()}>
               Add
             </button>
@@ -205,6 +236,7 @@ export function Vendors({ state, update }: { state: AppState; update: Update }) 
             <textarea rows={5} value={bulk} onChange={(e) => setBulk(e.target.value)} placeholder={'Rosewood Estate, events@rosewood.ca, Jamie\nThe Grand Hall, info@grandhall.ca'} />
             <button onClick={importBulk} disabled={!bulk.trim()}>
               Import into {cat.name}
+              {draft.region ? ` (${draft.region})` : ''}
             </button>
           </details>
         </section>

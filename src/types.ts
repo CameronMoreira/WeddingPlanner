@@ -13,6 +13,13 @@ export interface Prefs {
   /** text used in emails when no exact date: e.g. "a Saturday in October 2027" */
   dateFlexText: string
   location: string
+  /** regions you're comparing, e.g. ["Ottawa", "GTA"] */
+  regions: string[]
+  /** shortlisted dates (ISO) to ask venues/churches about */
+  candidateDates: string[]
+  guestsMin: number
+  guestsMax: number
+  homeParish: string
   country: 'Canada' | 'USA' | 'Other'
   currency: string
   budget: number
@@ -36,6 +43,7 @@ export interface Vendor {
   phone: string
   website: string
   status: VendorStatus
+  region?: string
   quote?: number
   notes: string
   lastContacted?: string
@@ -57,7 +65,7 @@ export interface EmailLogEntry {
   to: string
   name: string
   subject: string
-  method: 'smtp' | 'gmail' | 'mailto'
+  method: 'smtp' | 'resend' | 'gmail' | 'mailto'
 }
 
 export interface BudgetLine {

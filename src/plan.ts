@@ -13,6 +13,10 @@ export function weddingDate(p: Prefs): Date {
     const [y, m, d] = p.date.split('-').map(Number)
     return new Date(y, m - 1, d)
   }
+  if (p.candidateDates?.length) {
+    const [y, m, d] = [...p.candidateDates].sort()[0].split('-').map(Number)
+    return new Date(y, m - 1, d)
+  }
   return new Date(2027, 9, 1)
 }
 
@@ -170,6 +174,20 @@ export function recommendations(state: AppState): Recommendation[] {
       body: 'Most dioceses ask couples to meet the priest at least 12 months before the wedding (e.g. Archdiocese of Toronto policy), and marriage-prep courses fill up. If you are under a year, call anyway — most parishes will work with you, but get on the calendar before booking a reception venue so the times line up. You will also need baptismal certificates issued within ~6 months of the wedding.',
     })
 
+  if (p.ceremonyType === 'catholic' && p.regions.some((r) => !/ottawa/i.test(r)))
+    out.push({
+      level: 'urgent',
+      title: 'Marrying in a GTA church after Ottawa marriage prep: how it works',
+      body: 'This is normal and allowed. You do marriage prep and the prenuptial file through your home parish where you live (Ottawa). Your Ottawa parish sends the file to the Archdiocese of Ottawa-Cornwall chancery, which adds its approval ("visum") and forwards it to the chancery of the diocese where you marry, which sends it to the wedding parish. Two things to confirm in writing with each GTA church before booking: (1) that they accept a marriage-prep certificate from an Ottawa program (the Archdiocese of Toronto requires an "approved" program, and parishes generally accept other courses with a completion certificate, but it is the receiving pastor’s call), and (2) that they marry non-parishioners (some churches, e.g. the Hamilton cathedral, only accept couples living in their diocese). Note: Toronto, Peel (Mississauga/Brampton), York and Durham are in the Archdiocese of Toronto; Halton (Oakville/Burlington/Milton) and Hamilton are in the Diocese of Hamilton. The church template in Outreach asks all of this.',
+    })
+
+  if (p.regions.length > 1)
+    out.push({
+      level: 'important',
+      title: `Decide ${p.regions.join(' vs. ')} within the next few weeks`,
+      body: 'Every vendor depends on this, so run both in parallel for a short, fixed time: email 5–10 churches and venues in each region this week, compare availability and quotes, then commit. Since most of your family is in the GTA, a GTA wedding means fewer guests travel, while Ottawa is easier for you to plan in person. GTA venues and caterers usually cost more per guest. If you go GTA, plan 1–2 weekend trips for church and venue visits and lean on a GTA-based day-of coordinator.',
+    })
+
   if (p.ceremonyType === 'undecided')
     out.push({
       level: 'important',
@@ -196,7 +214,7 @@ export function recommendations(state: AppState): Recommendation[] {
       out.push({
         level: 'important',
         title: `Your budget is about ${money(perGuest, p.currency)} per guest`,
-        body: 'That is tight for a full-service Saturday wedding in peak season. Your biggest levers are guest count, day of week, and an all-inclusive venue. Cutting 20 guests typically saves more than cutting flowers entirely.',
+        body: 'That is tight for a full-service Saturday wedding in peak season, especially in the GTA. Your biggest levers are guest count, day of week, and an all-inclusive venue. Cutting 20 guests typically saves more than cutting flowers entirely.',
       })
   }
 
@@ -254,7 +272,131 @@ export interface Template {
   audience: 'vendor' | 'guest'
   subject: string
   body: string
+  /** if set, only offered when one of these categories is selected */
+  categories?: CategoryId[]
 }
+
+/** Purpose-built templates for the outreach you'll do most: churches, venue dates/packages, catering. */
+export const SPECIFIC_TEMPLATES: Template[] = [
+  {
+    id: 'church-away',
+    name: 'Church — availability & requirements (GTA / outside Ottawa)',
+    audience: 'vendor',
+    categories: ['ceremony'],
+    subject: 'Wedding inquiry — {{couple}} — October 2027',
+    body: `Dear {{contact}},
+
+My name is {{myName}}. My fiancé(e) and I ({{couple}}) are hoping to celebrate the Sacrament of Marriage at {{vendor}} in October 2027. We currently live in Ottawa, where our parish is {{homeParish}}, but most of our family lives in the GTA, so we would love to be married closer to them.
+
+These are the dates we are considering:
+{{dateOptions}}
+
+Could you please let us know:
+1. Whether the church is available on any of these dates, and what ceremony times are possible?
+2. Do you celebrate weddings for couples who are not registered parishioners? Is there a fee or suggested offering?
+3. We are taking our marriage preparation course through our parish in the Archdiocese of Ottawa-Cornwall. Will you accept that certificate, or does your diocese require one of its own approved programs?
+4. Our understanding is that our Ottawa parish prepares our prenuptial file and sends it through the chancery to yours. Is that how you would like us to proceed, and how far in advance do you need it?
+5. Does the parish provide an organist/cantor or a wedding coordinator? Are there guidelines for photography, flowers and decorations?
+6. Would it be possible for a visiting priest to celebrate the wedding if we wished?
+
+We expect about {{guests}} guests. Thank you very much for your time, and God bless.
+
+{{myName}}
+{{phone}}`,
+  },
+  {
+    id: 'church-local',
+    name: 'Church — availability & requirements (Ottawa)',
+    audience: 'vendor',
+    categories: ['ceremony'],
+    subject: 'Wedding inquiry — {{couple}} — October 2027',
+    body: `Dear {{contact}},
+
+My name is {{myName}}. My fiancé(e) and I ({{couple}}) live in Ottawa and are hoping to celebrate the Sacrament of Marriage at {{vendor}} in October 2027. We are starting our marriage preparation through {{homeParish}}.
+
+These are the dates we are considering:
+{{dateOptions}}
+
+Could you please let us know:
+1. Whether the church is available on any of these dates, and what ceremony times are possible?
+2. Do you celebrate weddings for couples who are not registered parishioners? Is there a fee or suggested offering?
+3. What documents do you need from us (baptismal certificates, marriage preparation certificate, etc.), and when?
+4. Does the parish provide an organist/cantor or a wedding coordinator? Are there guidelines for photography, flowers and decorations?
+
+We expect about {{guests}} guests. Thank you very much, and God bless.
+
+{{myName}}
+{{phone}}`,
+  },
+  {
+    id: 'venue-dates',
+    name: 'Venue — are these dates available?',
+    audience: 'vendor',
+    categories: ['venue'],
+    subject: 'Availability for an October 2027 wedding — {{guests}} guests',
+    body: `Hi {{contact}},
+
+We're planning our wedding reception for October 2027 with about {{guests}} guests, and {{vendor}} is on our shortlist. Could you tell us whether any of these dates are available?
+
+{{dateOptions}}
+
+Our ceremony will be at a church earlier in the day, so we'd need the space from roughly late afternoon onward. If none of these work, we're open to other Fridays, Saturdays or Sundays in October — please let us know what is open and whether pricing differs by day.
+
+Thank you!
+{{myName}}
+{{phone}}`,
+  },
+  {
+    id: 'venue-packages',
+    name: 'Venue — wedding packages & pricing',
+    audience: 'vendor',
+    categories: ['venue'],
+    subject: 'Wedding packages for October 2027 — {{guests}} guests',
+    body: `Hi {{contact}},
+
+We're planning an October 2027 wedding reception for about {{guests}} guests in {{location}} and would love to learn more about {{vendor}}. Could you send your wedding packages or price list?
+
+In particular:
+1. What do your packages include (food, bar, room rental, tables/chairs/linens, staff, setup)?
+2. Per-person pricing, any food & beverage minimum, and whether taxes and service charges are included?
+3. Are Friday or Sunday dates priced differently from Saturdays?
+4. Must we use your in-house catering and bar?
+5. Our Catholic ceremony will be at a church beforehand — what time could guests arrive, and what is the latest end time?
+6. Deposit and payment schedule?
+
+Dates we're considering:
+{{dateOptions}}
+
+Thank you so much,
+{{myName}}
+{{phone}}`,
+  },
+  {
+    id: 'catering-options',
+    name: 'Catering — menu options & per-person pricing',
+    audience: 'vendor',
+    categories: ['catering'],
+    subject: 'Catering inquiry — October 2027 wedding, {{guests}} guests',
+    body: `Hi {{contact}},
+
+We're planning an October 2027 wedding reception for about {{guests}} guests in {{location}} and would love to hear about {{vendor}}'s catering options.
+
+Could you share:
+1. Your wedding menus and per-person pricing for plated, buffet and family-style service?
+2. What's included (servers, setup/cleanup, plates/cutlery/glassware, cake cutting) and whether gratuity and HST are extra?
+3. Bar service options and whether you hold liquor liability insurance?
+4. How you handle dietary restrictions and allergies?
+5. Whether you've worked at venues in {{location}}, and any travel fees?
+6. When tastings happen and your deposit/payment schedule?
+
+Dates we're considering:
+{{dateOptions}}
+
+Thank you!
+{{myName}}
+{{phone}}`,
+  },
+]
 
 export function vendorInquiryTemplate(cat: CategoryId): Template {
   const c = CATEGORY_BY_ID[cat]
@@ -263,11 +405,11 @@ export function vendorInquiryTemplate(cat: CategoryId): Template {
     id: `inquiry-${cat}`,
     name: `${c.name} — first inquiry`,
     audience: 'vendor',
-    subject: `Wedding inquiry — {{date}} — {{couple}}`,
+    subject: `Wedding inquiry — {{dateShort}} — {{couple}}`,
     body: `Hi {{contact}},
 
-My name is {{myName}}, and my partner and I ({{couple}}) are getting married on {{date}}{{locationPhrase}}. We're expecting about {{guests}} guests{{stylePhrase}}, and we came across {{vendor}} while planning.
-
+My name is {{myName}}, and my partner and I ({{couple}}) are getting married {{dateIntro}}{{locationPhrase}}. We're expecting about {{guests}} guests{{stylePhrase}}, and we came across {{vendor}} while planning.
+{{dateOptionsBlock}}
 Could you let us know your availability and pricing? A few questions:
 
 ${qs}
@@ -285,10 +427,10 @@ export const GENERIC_TEMPLATES: Template[] = [
     id: 'followup',
     name: 'Follow-up (no reply yet)',
     audience: 'vendor',
-    subject: 'Following up — wedding inquiry for {{date}}',
+    subject: 'Following up — wedding inquiry for {{dateShort}}',
     body: `Hi {{contact}},
 
-Just following up on my earlier message about our wedding on {{date}}{{locationPhrase}} (about {{guests}} guests). Are you still available, and could you share your pricing?
+Just following up on my earlier message about our wedding {{dateIntro}}{{locationPhrase}} (about {{guests}} guests). Are you still available, and could you share your pricing?
 
 Thanks!
 {{myName}}
@@ -298,7 +440,7 @@ Thanks!
     id: 'decline',
     name: 'Polite "we went another way"',
     audience: 'vendor',
-    subject: 'Thank you — {{date}} wedding',
+    subject: 'Thank you — {{dateShort}} wedding',
     body: `Hi {{contact}},
 
 Thank you so much for the time and the quote for our wedding. We've decided to go in a different direction, but we really appreciated your help and responsiveness.
@@ -335,14 +477,55 @@ Thank you!
 ]
 
 export function dateText(p: Prefs) {
-  return p.date ? fmtLongDate(weddingDate(p)) : p.dateFlexText || 'October 2027'
+  if (p.date) return fmtLongDate(weddingDate(p))
+  if (p.candidateDates.length === 1) return fmtShort(p.candidateDates[0])
+  return p.dateFlexText || 'October 2027'
 }
 
-export function mergeFields(state: AppState, target: { name: string; contact?: string; category?: CategoryId }) {
+export function guestText(p: Prefs) {
+  if (p.guestsMin && p.guestsMax && p.guestsMin !== p.guestsMax) return `${p.guestsMin}–${p.guestsMax}`
+  return String(p.guests || '')
+}
+
+function fmtShort(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+}
+
+
+/** Bulleted list of the dates you're considering (falls back to the single date / flexible text). */
+export function dateOptionsText(p: Prefs) {
+  const dates = [...p.candidateDates].sort()
+  if (p.date && !dates.includes(p.date)) dates.unshift(p.date)
+  if (!dates.length) return `- ${dateText(p)}`
+  return dates.map((d) => `- ${fmtShort(d)}`).join('\n')
+}
+
+/** Region-specific location text for searches and emails. */
+export function regionLocation(region: string | undefined, p: Prefs) {
+  if (!region) return p.location
+  if (/^gta$/i.test(region)) return 'the Greater Toronto Area'
+  if (/ottawa/i.test(region)) return 'Ottawa, ON'
+  return region
+}
+
+export function mergeFields(state: AppState, target: { name: string; contact?: string; category?: CategoryId; region?: string }) {
   const p = state.prefs
   const couple = [p.partner1, p.partner2].filter(Boolean).join(' & ') || 'we'
   const first = (target.contact || target.name || '').trim().split(/\s+/)[0]
+  const where = target.region ? regionLocation(target.region, p) : p.location
+  const hasOptions = p.candidateDates.length > 1 && !p.date
   return {
+    dateOptions: dateOptionsText(p),
+    homeParish: p.homeParish || 'our parish in Ottawa',
+    region: where,
+    dateIntro: hasOptions ? 'in October 2027' : `on ${dateText(p)}`,
+    dateQ: hasOptions ? 'any of the dates above' : dateText(p),
+    dateShort: hasOptions ? 'October 2027' : dateText(p),
+    dateOptionsBlock: hasOptions ? `
+These are the dates we're considering:
+${dateOptionsText(p)}
+` : '',
     vendor: target.name || 'your team',
     contact: target.contact?.trim() || 'there',
     firstName: first || 'there',
@@ -350,9 +533,9 @@ export function mergeFields(state: AppState, target: { name: string; contact?: s
     myName: p.myName || p.partner1 || '',
     phone: p.phone || '',
     date: dateText(p),
-    guests: String(p.guests || ''),
-    location: p.location,
-    locationPhrase: p.location ? ` in ${p.location}` : '',
+    guests: guestText(p),
+    location: where,
+    locationPhrase: where ? ` in ${where}` : '',
     style: p.style,
     stylePhrase: p.style ? ` and are going for a ${p.style} feel` : '',
     budget: target.category ? money(budgetPlanned(state, target.category), p.currency) : '',
@@ -363,7 +546,7 @@ export function render(tpl: string, fields: Record<string, string>) {
   return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => fields[k] ?? '').replace(/\n{3,}/g, '\n\n')
 }
 
-export const MERGE_FIELD_HELP = ['vendor', 'contact', 'firstName', 'couple', 'myName', 'phone', 'date', 'guests', 'location', 'style', 'budget']
+export const MERGE_FIELD_HELP = ['vendor', 'contact', 'firstName', 'couple', 'myName', 'phone', 'date', 'dateIntro', 'dateOptions', 'guests', 'location', 'homeParish', 'style', 'budget']
 
 export function gmailComposeUrl(to: string, subject: string, body: string) {
   const q = new URLSearchParams({ view: 'cm', fs: '1', to, su: subject, body })

@@ -77,7 +77,7 @@ input[type=checkbox], input[type=radio] { width: auto; accent-color: var(--accen
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
 textarea { resize: vertical; font-family: inherit; }
 input.num { max-width: 120px; }
-input.sub { margin-top: 4px; font-size: 12px; padding: 4px 8px; color: var(--muted); }
+input.sub, select.sub { margin-top: 4px; font-size: 12px; padding: 4px 8px; color: var(--muted); }
 
 button, .button {
   font: inherit; font-weight: 500; cursor: pointer;
@@ -174,7 +174,7 @@ button.linkish { border: 0; background: none; padding: 0; text-align: left; disp
 .facts .links { display: flex; gap: 10px; font-weight: 500; }
 ol.small, ul.small { padding-left: 18px; margin: 0; }
 ol.small li, ul.small li { margin-bottom: 4px; }
-.addrow { display: grid; grid-template-columns: 2fr 2fr 1.5fr 1.5fr auto; gap: 8px; margin-bottom: 12px; }
+.addrow { display: grid; grid-template-columns: 2fr 2fr 1.5fr 1.5fr auto auto; gap: 8px; margin-bottom: 12px; }
 select.status.booked { background: var(--green-soft); }
 select.status.contacted, select.status.replied { background: var(--blue-soft); }
 select.status.quoted { background: var(--amber-soft); }
@@ -186,11 +186,12 @@ select.status.declined { background: #f1efec; color: var(--muted); }
 .recips { list-style: none; padding: 0; margin: 0; max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
 .recips li { display: flex; gap: 10px; align-items: center; padding: 7px 10px; border-bottom: 1px solid var(--line); }
 .recips li.on { background: var(--accent-soft); }
+.recips li.skip { opacity: .4; }
 .preview { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fdfcfa; margin-bottom: 14px; }
 .preview > div { padding: 3px 0; border-bottom: 1px solid var(--line); }
 .preview > div span { color: var(--muted); display: inline-block; width: 70px; }
 .preview pre { white-space: pre-wrap; font-family: inherit; margin: 10px 0 0; }
-.methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px; }
 .method { flex-direction: row; align-items: flex-start; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; margin: 0; }
 .method.on { border-color: var(--accent); background: var(--accent-soft); }
 .method.disabled { opacity: .6; cursor: default; }

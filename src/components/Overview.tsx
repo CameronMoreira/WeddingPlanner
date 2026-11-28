@@ -1,5 +1,5 @@
 import { CATEGORY_BY_ID } from '../data/knowledge'
-import { budgetCommitted, categoryPlans, dateText, daysBetween, fmtDate, money, recommendations, tasks, today, weddingDate, type Urgency } from '../plan'
+import { guestText, budgetCommitted, categoryPlans, dateText, daysBetween, fmtDate, money, recommendations, tasks, today, weddingDate, type Urgency } from '../plan'
 import type { AppState } from '../types'
 import type { Tab } from '../App'
 
@@ -30,8 +30,12 @@ export function Overview({ state, go }: { state: AppState; go: (t: Tab) => void 
         <h1>{days > 0 ? `${days} days to go` : 'Congratulations!'}</h1>
         <p>
           {dateText(p)}
-          {p.location ? ` · ${p.location}` : ''} · {p.guests} guests · {money(p.budget, p.currency)}
-          {!p.date && <span className="pill warn">date not set — planning against Oct 1, 2027</span>}
+          {p.regions.length ? ` · ${p.regions.join(' or ')}` : p.location ? ` · ${p.location}` : ''} · {guestText(p)} guests · {money(p.budget, p.currency)}
+          {!p.date && (
+            <span className="pill warn">
+              date not set — planning against {p.candidateDates.length ? 'your earliest candidate date' : 'Oct 1, 2027'}
+            </span>
+          )}
         </p>
       </div>
 

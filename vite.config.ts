@@ -9,8 +9,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
  * Tiny local API that runs inside the Vite dev server:
  *   GET  /api/state      -> load saved plan from data/plan.json
  *   PUT  /api/state      -> save plan to data/plan.json
- *   GET  /api/email/status -> is SMTP configured?
- *   POST /api/email/send -> send individual emails via SMTP (Gmail app password etc.)
+ *   GET  /api/email/status -> which senders are configured (Gmail SMTP and/or Resend)
+ *   POST /api/email/send -> send individual emails via the chosen provider
  * Nothing here is exposed beyond your own machine (dev server binds to localhost).
  */
 function weddingApi(env: Record<string, string>): Plugin {
@@ -26,6 +26,17 @@ function weddingApi(env: Record<string, string>): Plugin {
         auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
       })
     : null
+  const resendReady = Boolean(env.RESEND_API_KEY && env.RESEND_FROM)
+
+  const sendResend = async (m: { to: string; subject: string; body: string }, fromName?: string, replyTo?: string) => {
+    const from = fromName && !env.RESEND_FROM.includes('<') ? `${fromName.replace(/"/g, '')} <${env.RESEND_FROM}>` : env.RESEND_FROM
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to: [m.to], subject: m.subject, text: m.body, reply_to: replyTo || undefined }),
+    })
+    if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`)
+  }
 
   const readBody = (req: IncomingMessage) =>
     new Promise<string>((resolve, reject) => {
@@ -60,19 +71,26 @@ function weddingApi(env: Record<string, string>): Plugin {
             return json(res, 200, { ok: true })
           }
           if (url === '/api/email/status' && req.method === 'GET') {
-            return json(res, 200, { configured: smtpReady, from: smtpReady ? env.SMTP_USER : null })
+            const providers = [
+              ...(smtpReady ? [{ id: 'smtp', label: 'Gmail', from: env.SMTP_USER }] : []),
+              ...(resendReady ? [{ id: 'resend', label: 'Resend', from: env.RESEND_FROM }] : []),
+            ]
+            return json(res, 200, { providers })
           }
           if (url === '/api/email/send' && req.method === 'POST') {
-            if (!transporter) return json(res, 400, { error: 'SMTP not configured. See .env.example.' })
-            const { messages, fromName, replyTo } = JSON.parse(await readBody(req)) as {
+            const { messages, fromName, replyTo, provider = 'smtp' } = JSON.parse(await readBody(req)) as {
               messages: { to: string; subject: string; body: string }[]
               fromName?: string
               replyTo?: string
+              provider?: 'smtp' | 'resend'
             }
+            if (provider === 'smtp' && !transporter) return json(res, 400, { error: 'Gmail SMTP not configured. See .env.example.' })
+            if (provider === 'resend' && !resendReady) return json(res, 400, { error: 'Resend not configured. See .env.example.' })
             const results: { to: string; ok: boolean; error?: string }[] = []
             for (const m of messages) {
               try {
-                await transporter.sendMail({
+                if (provider === 'resend') await sendResend(m, fromName, replyTo)
+                else await transporter!.sendMail({
                   from: fromName ? `"${fromName.replace(/"/g, '')}" <${env.SMTP_USER}>` : env.SMTP_USER,
                   replyTo: replyTo || undefined,
                   to: m.to,
