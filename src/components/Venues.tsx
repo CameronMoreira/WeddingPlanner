@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { VENUES, TAX_SERVICE_MULTIPLIER, venueEstimate, type VenueInfo, type VenueType } from '../data/venues'
-import { budgetPlanned, money } from '../plan'
+import { VENUES, TAX_SERVICE_MULTIPLIER, STANDARD_EXTRAS, costBreakdown, venueEstimate, type VenueInfo, type VenueType } from '../data/venues'
+import { budgetPlanned, daysBetween, money, weddingDate } from '../plan'
 import { uid } from '../store'
 import type { AppState, Availability, VenueNote } from '../types'
 import type { Update } from '../App'
+import { GiftBreakEven } from './GiftBreakEven'
 
 /* ---------------- live website preview ---------------- */
 
@@ -286,7 +287,7 @@ export function VenueDetail({ v, state, update, onClose }: { v: VenueInfo; state
               </tbody>
             </table>
             <p className="muted small">
-              Estimates add ~18% service and 13% HST (×{TAX_SERVICE_MULTIPLIER.toFixed(2)}) unless the price already includes them. {v.pricingNote}
+              Estimates come from the full cost breakdown below (service charge, HST, 2027 increase and standard extras). {v.pricingNote}
             </p>
           </section>
           <section>
@@ -310,6 +311,8 @@ export function VenueDetail({ v, state, update, onClose }: { v: VenueInfo; state
             </ul>
           </section>
         </div>
+
+        <CostBreakdown v={v} state={state} counts={counts} />
 
         <section className="card soft">
           <h3>Availability & your notes</h3>
@@ -426,6 +429,162 @@ export function VenueDetail({ v, state, update, onClose }: { v: VenueInfo; state
     </div>
   )
 }
+
+/* ---------------- full cost breakdown ---------------- */
+
+function CostBreakdown({ v, state, counts }: { v: VenueInfo; state: AppState; counts: number[] }) {
+  const p = state.prefs
+  const [g, setG] = useState(p.guests || 70)
+  const b = costBreakdown(v, g)
+  const target = venueBudget(state)
+  return (
+    <section>
+      <div className="row between wrap">
+        <h3>Full cost breakdown — October 2027</h3>
+        {counts.length > 1 && (
+          <div className="seg">
+            {counts.map((n) => (
+              <button key={n} className={g === n ? 'on' : ''} onClick={() => setG(n)}>
+                {n} guests
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="tablewrap">
+        <table className="table compact breakdown">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th className="r">Low</th>
+              <th className="r">High</th>
+              <th>How it's worked out</th>
+            </tr>
+          </thead>
+          <tbody>
+            {b.lines.map((l) => (
+              <tr key={l.label} className={l.kind}>
+                <td>{l.label}</td>
+                <td className="r">{money(l.low, p.currency)}</td>
+                <td className="r">{money(l.high, p.currency)}</td>
+                <td className="muted small">
+                  {l.kind === 'total'
+                    ? `${money(b.perGuest[0], p.currency)}–${money(b.perGuest[1], p.currency)} per guest · budget ${money(target, p.currency)}`
+                    : l.note}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {b.notes.length > 0 && (
+        <ul className="small">
+          {b.notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      )}
+      <p className="muted small">
+        Low = best case with everything that's unconfirmed turning out included; high = every unknown charged. Not included: ceremony/church, flowers, DJ, photographer,
+        cake itself, décor beyond what the venue supplies. These sit in other budget lines.
+      </p>
+    </section>
+  )
+}
+
+/** GTA (or any region) venues that fit the budget and guest count, side by side */
+function CostComparison({ venues, state, openVenue }: { venues: VenueInfo[]; state: AppState; openVenue: (id: string) => void }) {
+  const p = state.prefs
+  const g = p.guests || 70
+  const rows = venues
+    .map((v) => ({ v, a: assess(v, state), b: costBreakdown(v, g) }))
+    .filter(({ a }) => a.verdict !== 'over' && a.fits)
+    .sort((x, y) => x.b.low - y.b.low)
+  const left = rows.length ? null : 'No venues in this region fit both the budget (incl. ≤20% stretch) and your guest range.'
+  const wedding = weddingDate(p)
+  const monthsOut = Math.round(daysBetween(new Date(), wedding) / 30.4)
+  const cols: [string, (b: ReturnType<typeof costBreakdown>) => [number, number]][] = [
+    ['Food / package', (b) => pick(b, 0)],
+    ['Bar', (b) => pick(b, 1)],
+    ['Late-night', (b) => pick(b, 2)],
+    ['Room fee', (b) => pick(b, 3)],
+    ['2027 increase', (b) => pick(b, 4)],
+    ['Service', (b) => pick(b, 5)],
+    ['Extras', (b) => sumLines(b.lines.filter((l) => STANDARD_EXTRAS.some((x) => x.label === l.label)))],
+    ['HST', (b) => pick(b, b.lines.length - 2)],
+  ]
+  return (
+    <section className="card">
+      <h2>Full cost breakdown: venues that fit your budget and date</h2>
+      <p className="muted small">
+        {g} guests, October 2027 (~{monthsOut} months away). Budget for venue + food + bar + rentals: <b>{money(venueBudget(state), p.currency)}</b>. Low–high per line; tap a
+        venue for the itemised version.
+      </p>
+      {monthsOut <= 12 && (
+        <p className="small">
+          <span className="pill now">Timeline</span> Your timeline says to book the venue 12 months out, so this is due now. October Saturdays go first — since you're open to Friday or
+          Sunday, ask each venue for those rates too; they're usually lower.
+        </p>
+      )}
+      {left ? (
+        <p className="muted">{left}</p>
+      ) : (
+        <div className="tablewrap">
+          <table className="table compact breakdown">
+            <thead>
+              <tr>
+                <th>Venue</th>
+                {cols.map(([h]) => (
+                  <th key={h} className="r">
+                    {h}
+                  </th>
+                ))}
+                <th className="r">Total</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ v, a, b }) => (
+                <tr key={v.id}>
+                  <td>
+                    <button className="linkish" onClick={() => openVenue(v.id)}>
+                      <b>{v.name}</b>
+                    </button>
+                    <div className="muted small">{v.area.split('(')[0].trim()}</div>
+                  </td>
+                  {cols.map(([h, f]) => {
+                    const [lo, hi] = f(b)
+                    return (
+                      <td key={h} className="r small">
+                        {lo === 0 && hi === 0 ? <span className="muted">{h === 'Room fee' ? 'none listed' : 'incl.'}</span> : fmtRange(lo, hi)}
+                      </td>
+                    )
+                  })}
+                  <td className="r">
+                    <b>{fmtRange(b.low, b.high)}</b>
+                  </td>
+                  <td>
+                    <span className={'pill ' + a.verdict}>{VERDICT_LABEL[a.verdict]}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {rows.length > 0 && (
+        <p className="muted small">
+          Left out as over budget or wrong size: {venues.filter((v) => !rows.some((r) => r.v.id === v.id)).map((v) => v.name).join(', ') || 'none'}.
+        </p>
+      )}
+    </section>
+  )
+}
+
+const pick = (b: ReturnType<typeof costBreakdown>, i: number): [number, number] => [b.lines[i].low, b.lines[i].high]
+const sumLines = (ls: { low: number; high: number }[]): [number, number] => [ls.reduce((s, l) => s + l.low, 0), ls.reduce((s, l) => s + l.high, 0)]
+const fmtK0 = (n: number) => (Math.round(n / 100) === 0 ? '$0' : fmtK(n))
+const fmtRange = (lo: number, hi: number) => (Math.round(lo / 100) === Math.round(hi / 100) ? fmtK0(lo) : `${fmtK0(lo)}–${fmtK0(hi)}`)
 
 /* ---------------- add your own ---------------- */
 
@@ -572,6 +731,9 @@ export function Venues({ state, update }: { state: AppState; update: Update }) {
           <option value="name">Name</option>
         </select>
       </div>
+
+      {region !== 'all' && <CostComparison venues={venues.filter((v) => v.region === region)} state={state} openVenue={setOpenId} />}
+      {(region === 'all' || region === 'GTA') && <GiftBreakEven venues={venues} state={state} />}
 
       <div className="vgrid">
         {shown.map(({ v }) => (
