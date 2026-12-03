@@ -35,7 +35,6 @@ code { background: var(--accent-soft); border-radius: 4px; padding: 0 4px; margi
 .loading { padding: 80px; text-align: center; color: var(--muted); }
 
 .top {
-  position: sticky; top: 0; z-index: 5;
   display: flex; align-items: center; gap: 24px;
   padding: 10px 24px; background: rgba(250, 247, 242, .92); backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
@@ -165,6 +164,7 @@ button.linkish { border: 0; background: none; padding: 0; text-align: left; disp
 .rec .pill { margin: 0 8px 0 0; }
 
 .split { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: start; }
+.split > * { min-width: 0; }
 .catlist { position: sticky; top: 70px; display: flex; flex-direction: column; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; }
 .catbtn { justify-content: space-between; border: 0; padding: 7px 10px; text-align: left; }
 .catbtn.on { background: var(--accent-soft); }

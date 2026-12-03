@@ -5,6 +5,7 @@ import { uid } from '../store'
 import type { AppState, Vendor, VendorStatus } from '../types'
 import type { Update } from '../App'
 import { URGENCY_LABEL } from './Overview'
+import { BeautyCosts } from './BeautyCosts'
 
 export const STATUSES: VendorStatus[] = ['idea', 'contacted', 'replied', 'quoted', 'booked', 'declined']
 
@@ -136,6 +137,7 @@ export function Vendors({ state, update }: { state: AppState; update: Update }) 
             </div>
           </div>
         </section>
+        {sel === 'beauty' && <BeautyCosts state={state} update={update} />}
 
         <section className="card">
           <div className="row between wrap">
