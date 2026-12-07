@@ -5,6 +5,7 @@ import { uid } from '../store'
 import type { AppState, EmailLogEntry, VendorStatus } from '../types'
 import type { Update } from '../App'
 import { STATUSES } from './Vendors'
+import { STATIC_SITE } from '../env'
 
 interface Recipient {
   key: string
@@ -42,6 +43,10 @@ export function Outreach({ state, update }: { state: AppState; update: Update })
   const [result, setResult] = useState<string>('')
 
   useEffect(() => {
+    if (STATIC_SITE) {
+      setProviders([])
+      return
+    }
     fetch('/api/email/status')
       .then((r) => r.json())
       .then((s: { providers: Provider[] }) => {

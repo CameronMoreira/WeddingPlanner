@@ -10,6 +10,7 @@ import { Outreach } from './components/Outreach'
 import { Guests } from './components/Guests'
 import { Favourites, Venues } from './components/Venues'
 import { Reading } from './components/Reading'
+import { STATIC_SITE } from './env'
 
 export type Update = (fn: (s: AppState) => AppState) => void
 export type Tab = 'overview' | 'timeline' | 'venues' | 'favourites' | 'vendors' | 'budget' | 'outreach' | 'guests' | 'reading' | 'advice' | 'settings'
@@ -92,7 +93,11 @@ export default function App() {
             <Preferences state={state} update={update} />
             <section className="card">
               <h2>Backup</h2>
-              <p className="muted small">Your plan is saved to data/plan.json in this project folder. Export a copy now and then.</p>
+              <p className="muted small">
+                {STATIC_SITE
+                  ? 'On this hosted version your plan is saved only in this browser. Export a backup to move it to another device or into the local app, and Import one to bring your plan here.'
+                  : 'Your plan is saved to data/plan.json in this project folder. Export a copy now and then.'}
+              </p>
               <div className="row gap">
                 <button onClick={exportPlan}>Export backup</button>
                 <label className="button">

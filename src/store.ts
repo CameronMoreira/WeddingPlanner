@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AppState } from './types'
+import { STATIC_SITE } from './env'
 
 export const DEFAULT_STATE: AppState = {
   version: 1,
@@ -53,12 +54,13 @@ export function usePersistentState() {
   useEffect(() => {
     ;(async () => {
       let s: AppState | null = null
-      try {
-        const r = await fetch('/api/state')
-        if (r.ok) s = await r.json()
-      } catch {
-        /* server not available */
-      }
+      if (!STATIC_SITE)
+        try {
+          const r = await fetch('/api/state')
+          if (r.ok) s = await r.json()
+        } catch {
+          /* server not available */
+        }
       if (!s) {
         try {
           const raw = localStorage.getItem(LS_KEY)
@@ -78,6 +80,10 @@ export function usePersistentState() {
       localStorage.setItem(LS_KEY, JSON.stringify(state))
     } catch {
       /* ignore */
+    }
+    if (STATIC_SITE) {
+      setSaveStatus('local-only')
+      return
     }
     setSaveStatus('saving')
     window.clearTimeout(timer.current)

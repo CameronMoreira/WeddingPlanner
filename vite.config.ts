@@ -125,6 +125,8 @@ function weddingApi(env: Record<string, string>): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
+    // GitHub Pages serves the site from /<repo>/; set by the deploy workflow
+    base: process.env.PAGES_BASE || '/',
     plugins: [react(), weddingApi(env)],
     server: { host: 'localhost', port: 5317 },
   }

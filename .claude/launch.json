@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 5317
+    },
+    {
+      "name": "pages-build-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "preview", "--port", "5318", "--base", "/WeddingPlanner/", "--strictPort"],
+      "port": 5318
     }
   ]
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { VENUES, TAX_SERVICE_MULTIPLIER, STANDARD_EXTRAS, costBreakdown, venueEstimate, type VenueInfo, type VenueType } from '../data/venues'
 import { budgetPlanned, daysBetween, money, weddingDate } from '../plan'
 import { uid } from '../store'
+import { STATIC_SITE } from '../env'
 import type { AppState, Availability, VenueNote } from '../types'
 import type { Update } from '../App'
 import { GiftBreakEven } from './GiftBreakEven'
@@ -23,10 +24,15 @@ interface SitePreview {
 const previewCache = new Map<string, Promise<SitePreview>>()
 function loadPreview(url: string, refresh = false) {
   if (refresh) previewCache.delete(url)
+  const unavailable = (error: string): SitePreview => ({ url, title: '', description: '', images: [], prices: [], documents: [], fetchedAt: new Date().toISOString(), error })
   if (!previewCache.has(url))
     previewCache.set(
       url,
-      fetch(`/api/preview?url=${encodeURIComponent(url)}${refresh ? '&refresh=1' : ''}`).then((r) => r.json()),
+      STATIC_SITE
+        ? Promise.resolve(unavailable('live website info only works in the local app'))
+        : fetch(`/api/preview?url=${encodeURIComponent(url)}${refresh ? '&refresh=1' : ''}`)
+            .then((r) => r.json())
+            .catch(() => unavailable('the local server is not running')),
     )
   return previewCache.get(url)!
 }
