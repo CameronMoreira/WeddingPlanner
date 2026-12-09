@@ -1,0 +1,294 @@
+{
+ "https://salasanmarco.ca/": {
+  "url": "https://salasanmarco.ca/",
+  "title": "Home | Sala San Marco",
+  "description": "Home",
+  "images": [
+   "https://salasanmarco.ca/web/default/files/public/c680a2d8-612d-4453-80b1-85c9277f4c9d.jpeg",
+   "https://salasanmarco.ca/web/default/files/public/IMG_1265.jpeg",
+   "https://salasanmarco.ca/web/default/files/templates/00070/gallery/Weddings%20Page/weddings-image-02.png",
+   "https://salasanmarco.ca/web/default/files/public/Untitled%20design%20(21).png",
+   "https://salasanmarco.ca/web/default/files/templates/00070/vr-gold-01.png"
+  ],
+  "prices": [],
+  "documents": [],
+  "weddingPage": "https://salasanmarco.ca/wedding-services",
+  "fetchedAt": "2026-12-09T02:49:02.320Z"
+ },
+ "https://irishhillsgolf.com/": {
+  "url": "https://irishhillsgolf.com/",
+  "title": "Irish Hills Golf & Country Club",
+  "description": "27 holes of championship golf, Ottawa's premier indoor simulators, luxury banquet halls & corporate events in Carp, Ontario. Book your tee time today.",
+  "images": [],
+  "prices": [],
+  "documents": [],
+  "fetchedAt": "2026-12-09T02:49:02.807Z"
+ },
+ "https://www.orchardview.ca/": {
+  "url": "https://www.orchardview.ca/",
+  "title": "Orchard View",
+  "description": "Ottawa Wedding Venue Ottawa Weddings in ottawa outdoor weddings weddings ottawa outdoor ceremony - Orchard View Wedding & Event Centre - Ottawa",
+  "images": [
+   "https://images.squarespace-cdn.com/content/v1/5f72bf811092964892abd4ad/e7b80f58-3516-4b4a-bb7a-51a119d6cb7a/S%2BC+Wedding+-+Brittany+Navin+Photography-844.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/5f72bf811092964892abd4ad/cedf6d50-cdd7-4d63-a3b1-c0de5fea2815/N_amp_K-Ottawa-Enas-Photography-Orchard-View-Wedding-54.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/5f72bf811092964892abd4ad/d2edf9a4-4149-42fb-9530-645dcab8b23a/AlexandraRobertoWedding-613.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/5f72bf811092964892abd4ad/f685c382-4a13-4736-9cf7-f7c82b9345e7/2025_06_30-Katrina%26Kyle770.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/5f72bf811092964892abd4ad/de4fb1e5-9e79-4814-b7d5-fa0410ca19af/prime+rib.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/5f72bf811092964892abd4ad/a89f626d-39ac-4b5b-9bda-47f97bbef08e/MA28Jun2025%28667of736%29.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/5f72bf811092964892abd4ad/39f9907a-5fc9-4193-ae5b-8ff08bd7cb27/Becky%26amp_Matt-161.jpg?format=2500w"
+  ],
+  "prices": [],
+  "documents": [
+   {
+    "label": "Learn more",
+    "url": "https://www.orchardview.ca/s/Wedding-Packages-2021-6.pdf"
+   }
+  ],
+  "fetchedAt": "2026-12-09T02:49:03.117Z"
+ },
+ "https://ashlarottawa.ca/weddings/all-inclusive": {
+  "url": "https://ashlarottawa.ca/weddings/all-inclusive",
+  "title": "Small and Micro Wedding Venue in Ottawa | Ashlar",
+  "description": "A fine dining wedding menu by Chef Josh Gillard. Every course made from scratch, in an 1890 stone schoolhouse outside Ottawa.",
+  "images": [
+   "https://framerusercontent.com/assets/DEkyRhUGQnlNHhWyPv7TOLM3o.jpg",
+   "https://framerusercontent.com/images/TnHN0mOCYJfd8hKW4B1l37tmgpY.jpg?scale-down-to=2880",
+   "https://framerusercontent.com/images/BVM45AojhNSCEgw53o0eo3cfpw.webp",
+   "https://framerusercontent.com/images/XemyfkQZMEq70W8x6yvBu0Ka5Gk.jpg",
+   "https://framerusercontent.com/images/JJ5nMzuSzlpzixl7FvfbXnl9Eo.webp",
+   "https://framerusercontent.com/images/HnU9Nyf1hjuqgbr0zu8t5XpR4c.jpg",
+   "https://framerusercontent.com/assets/NE6eSQhJnzhjfby0N80E3eX7q3E.jpg",
+   "https://framerusercontent.com/images/ELdihAkLMCooHMqTPzNWa278DQ.jpg",
+   "https://framerusercontent.com/images/txd4Vt9aC30GhFgNWoO5GgNrfkw.jpg",
+   "https://framerusercontent.com/images/587JfAZxt1uavfwo5yBHGvVWdIY.jpg",
+   "https://framerusercontent.com/images/YuSIDSQBosHG5GNzjg3rysKC7I0.jpg",
+   "https://framerusercontent.com/images/4rX5AN2HgWzdoZDqSoAJTyF0Ps.jpg?scale-down-to=1024"
+  ],
+  "prices": [
+   "…d'oeuvres 18 selections Choose 5 Passed during cocktail hour · +$6 per guest, per extra selection Grape tartine sliced grapes…",
+   "…/ pickled red onion Small Plates 20 selections An optional course +$10 per guest as an extra course, or +$5 to replace your soup o…",
+   "…hour To supplement your passed hors d'oeuvres Fruit platter $ 5 per guest strawberries / watermelon / cantaloupe / honey de…",
+   "…/ green beans / baby corn / ranch / tzatziki Bread table $ 7 per guest mixed assortment of breads, rolls, baguettes / co…",
+   "…/ oils / capers / olives / marinated eggplant / pickles Mezza $ 10 per guest hummus / tabouleh / vine leaves / baba ghanoush /…",
+   "…/ picked goods / pepperoncini / pesto / crostini Charcuterie $ 15 per guest chefs selection of locally sourced meats and chee…"
+  ],
+  "documents": [],
+  "weddingPage": "https://ashlarottawa.ca/weddings/menu",
+  "fetchedAt": "2026-12-09T02:49:03.401Z"
+ },
+ "https://templescountryweddings.ca/": {
+  "url": "https://templescountryweddings.ca/",
+  "title": "Temple's Wedding",
+  "description": "Explore our all-inclusive wedding venue pricing & packages. Discover transparent pricing, full-service planning, & countryside charm in every detail.",
+  "images": [
+   "https://templescountryweddings.ca/wp-content/uploads/2025/02/WeddingPackages-TwoTile-PremiumBar-FirstFrame-1463x1800.jpg",
+   "https://templescountryweddings.ca/wp-content/uploads/2025/02/Home-TwoTIleForeground-WeddingPackages-FirstFrame-2-1463x1800.jpg",
+   "https://templescountryweddings.ca/wp-content/uploads/2025/02/Packages-FullWidth-Hero-2.jpg",
+   "https://templescountryweddings.ca/wp-content/uploads/2025/02/Packages-TwoTile-WhatsIncluded-1451x2048.jpg",
+   "https://templescountryweddings.ca/wp-content/uploads/2025/02/Packages-TwoTileForeground-WhatsInduded-1466x1800.jpg",
+   "https://templescountryweddings.ca/wp-content/uploads/2025/02/Packages-TwoTile-MapleInspired-1466x1800.jpg",
+   "https://templescountryweddings.ca/wp-content/uploads/2025/02/Packages-TwoTileSmall-MapleInspired-scaled.jpg",
+   "https://templescountryweddings.ca/wp-content/uploads/2025/02/Packages-TwoTile-ExtensiveDecor-1465x1800.jpg",
+   "https://templescountryweddings.ca/wp-content/uploads/2025/02/Packages-TwoTileForeground-ExtensiveDecor-1465x1800.jpg",
+   "https://templescountryweddings.ca/wp-content/uploads/2025/02/Packages-CTA-Desktop.jpg",
+   "https://templescountryweddings.ca/wp-content/uploads/2025/02/OurStory-FullWidth-Hero.jpg",
+   "https://templescountryweddings.ca/wp-content/uploads/2025/03/Home-Hero-Desktop-Colourgraded.00_00_00_00.Still001.jpg"
+  ],
+  "prices": [
+   "…May–October 2026 chevron-down icon Thursday Minimum 50 adults PRice $177 per person Friday Minimum 80 adults PRice $182 per person Sa…",
+   "…80 adults PRice $182 per person Saturday Minimum 100 adults PRice $187 per person Sunday Minimum 50 adults PRice $182 per person Ho…",
+   "…2027 chevron-down icon Thursday Minimum 50 adults PRice $179 per person Friday Minimum 50 adults PRice $179 per person Sa…",
+   "…50 adults PRice $179 per person Saturday Minimum 80 adults PRice $184 per person Sunday Minimum 50 adults PRice $179 per person Ho…",
+   "…80 adults PRice $184 per person Saturday Minimum 100 adults PRice $189 per person Sunday Minimum 50 adults PRice $184 per person Ho…"
+  ],
+  "documents": [
+   {
+    "label": "download icon Wedding Packages",
+    "url": "https://templescountryweddings.ca/wp-content/uploads/2025/03/TEMPLES-2025-2026-Wedding-Package-UPDATED.pdf"
+   },
+   {
+    "label": "Decor List",
+    "url": "https://templescountryweddings.ca/wp-content/uploads/2025/04/2025-Decor-List.pdf"
+   }
+  ],
+  "weddingPage": "https://templescountryweddings.ca/wedding-packages/",
+  "fetchedAt": "2026-12-09T02:49:03.577Z"
+ },
+ "https://nac-cna.ca/en/": {
+  "url": "https://nac-cna.ca/en/",
+  "title": "National Arts Centre | Canada is our stage",
+  "description": "",
+  "images": [
+   "https://naccnaca-eventimages.s3.amazonaws.com/42276/lundis_des_tout-petits_(1)__event_1440__event_1440__small.jpg",
+   "https://naccnaca-eventimages.s3.amazonaws.com/42280/soulrhythms01__event_1440__small.jpg",
+   "https://naccnaca-eventimages.s3.amazonaws.com/42284/toddler_tuesdays_1__event_1440__event_1440__small.jpg",
+   "https://naccnaca-eventimages.s3.amazonaws.com/41224/event_choirchoirchoir_bystephm_ss-16__small.jpg",
+   "https://naccnaca-eventimages.s3.amazonaws.com/42278/lundis_des_tout-petits_(1)__event_1440__event_1440__small.jpg",
+   "https://naccnaca-eventimages.s3.amazonaws.com/42281/soulrhythms03__event_1440__small.jpg",
+   "https://naccnaca-eventimages.s3.amazonaws.com/40617/bac_seasons26-27_nacwebsite_eventimage_productionshots_1920x1080_som__small.jpg",
+   "https://naccnaca-eventimages.s3.amazonaws.com/42287/soulrhythms01__event_1440__small.jpg",
+   "https://naccnaca-eventimages.s3.amazonaws.com/42290/toddler_tuesdays_1__event_1440__event_1440__event_1440__small.jpg",
+   "https://naccnaca-eventimages.s3.amazonaws.com/42285/lundis_des_tout-petits_(1)__event_1440__event_1440__small.jpg",
+   "https://naccnaca-eventimages.s3.amazonaws.com/42288/soulrhythms01__event_1440__small.jpg",
+   "https://naccnaca-eventimages.s3.amazonaws.com/42291/toddler_tuesdays_1__event_1440__event_1440__small.jpg"
+  ],
+  "prices": [],
+  "documents": [],
+  "fetchedAt": "2026-12-09T02:49:04.896Z"
+ },
+ "https://paradisebanquethalls.com/": {
+  "url": "https://paradisebanquethalls.com/",
+  "title": "Paradise Banquet Hall | Wedding Venue in Toronto",
+  "description": "Say “I do” in our lush, manicured garden before celebrating in one of our six opulent ballroom options.",
+  "images": [
+   "https://images.ctfassets.net/f03p2kuux1j7/1T30sg4QpzHuBtoPB0irev/f63167af81feec9c8f0b2196d3bf7cd7/4930.jpg",
+   "https://images.ctfassets.net/f03p2kuux1j7/4lmMYCOCT2QnEgyU7TCfDR/5a5cefb068b314eeffb08528ecb67050/0005-ParadiseOpenHouse_LittleBlueLemon.jpg?h=30&w=20&q=30&fm=webp",
+   "https://images.ctfassets.net/f03p2kuux1j7/4lmMYCOCT2QnEgyU7TCfDR/5a5cefb068b314eeffb08528ecb67050/0005-ParadiseOpenHouse_LittleBlueLemon.jpg?w=3000&q=50",
+   "https://images.ctfassets.net/f03p2kuux1j7/1fyND5tOQgKbubcFVYiK49/79b98fc3e9f8fe75d550ae6119c960bd/Website_Champange_Pic.jpeg?h=30&w=20&q=30&fm=webp",
+   "https://images.ctfassets.net/f03p2kuux1j7/1fyND5tOQgKbubcFVYiK49/79b98fc3e9f8fe75d550ae6119c960bd/Website_Champange_Pic.jpeg?w=3000&q=50",
+   "https://images.ctfassets.net/f03p2kuux1j7/sz3Ni79Y4JU11b3yTY6zI/ab9c172c7c712a984c354812b0fd0193/chandelier-1664832.jpg?h=30&w=20&q=30&fm=webp",
+   "https://images.ctfassets.net/f03p2kuux1j7/sz3Ni79Y4JU11b3yTY6zI/ab9c172c7c712a984c354812b0fd0193/chandelier-1664832.jpg?w=1836&q=50",
+   "https://images.ctfassets.net/f03p2kuux1j7/6mddfveMJB3ceZQKxEIIq3/c09f56c8de915ede9ded330e9817ccb5/Stocksy_txp7f25cf15f9n200_Medium_1602137-50.jpg?h=30&w=20&q=30&fm=webp",
+   "https://images.ctfassets.net/f03p2kuux1j7/6mddfveMJB3ceZQKxEIIq3/c09f56c8de915ede9ded330e9817ccb5/Stocksy_txp7f25cf15f9n200_Medium_1602137-50.jpg?w=2816&q=50"
+  ],
+  "prices": [],
+  "documents": [],
+  "fetchedAt": "2026-12-09T02:57:29.488Z"
+ },
+ "https://millenniumgardens.ca/": {
+  "url": "https://millenniumgardens.ca/",
+  "title": "Millennium Gardens Banquet Centre | Wedding Venue and Corporate Events Brampton",
+  "description": "Whether you’re planning a private celebration, a one-of-a-kind wedding, a casual work outing or the king of all corporate functions, the MGBC Sales & Events team makes it our business to make your event an extraordinary and memorable one for you and your guests. The venue is located on Steeles Avenue between Mississauga Road and Mavis Road – with easy access to highways 401, 410 and 407.",
+  "images": [
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/PF-2019-06-01-GA-Wedding-MG-31-500x710.jpg",
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/PF-2019-06-01-GA-Wedding-MG-32-749x500.jpg",
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/PF-2019-03-02-JessicaKarol-Wedding-MG-09-1-334x500.jpg",
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/PF-2019-06-01-GA-Wedding-MG-04-749x500.jpg",
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/PF-2019-06-01-GA-Wedding-MG-17-749x500.jpg",
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/PF-2019-03-02-JessicaKarol-Wedding-MG-26-440x710.jpg",
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/PF-PandJ_OurWedding_0693-copy-440x710.jpg",
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/PF-PandJ_OurWedding_0700-440x710.jpg",
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/lightroomasimkaila-263-copy-scaled.jpg",
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/millennium-gardens-harper-500x710.jpg",
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/PF-2019-06-01-GA-Wedding-MG-33-scaled.jpg",
+   "https://www.millenniumgardens.ca/wp-content/uploads/2020/01/PF-2019-JAN-20-Vendor-Food-Tasting-_128-scaled-e1579789732737.jpg"
+  ],
+  "prices": [
+   "…Sauce Additional late-night buffet dishes available upon request: $4.00 per person/dish Package Inclusions Eight Hours of Service, S…",
+   "…of Hors D’oeuvres with Polish Charcuterie (Antipasto) Wagon: add $10.00/person Ciepłe Przekąski* Zupa serwowane z bułką i masłem…"
+  ],
+  "documents": [],
+  "weddingPage": "https://www.millenniumgardens.ca/service/weddings/",
+  "fetchedAt": "2026-12-09T02:49:06.190Z"
+ },
+ "https://www.hazeltonmanor.com/": {
+  "url": "https://www.hazeltonmanor.com/",
+  "title": "Hazelton",
+  "description": "Host your dream wedding at Hazelton Manor. Vaughan’s elegant ballroom venue with indoor receptions, full catering, and customizable wedding packages.",
+  "images": [
+   "https://static.wixstatic.com/media/c2f457_3bafd1a04c404bd3a5887da2ea9b4974~mv2.jpg/v1/fill/w_480,h_480,fp_0.46_0.46,q_90,enc_avif,quality_auto/c2f457_3bafd1a04c404bd3a5887da2ea9b4974~mv2.jpg",
+   "https://static.wixstatic.com/media/c2f457_b2dc48901e1443c7a5322fbae1f4fb02~mv2.jpg/v1/fit/w_480,h_480,q_90,enc_avif,quality_auto/c2f457_b2dc48901e1443c7a5322fbae1f4fb02~mv2.jpg",
+   "https://static.wixstatic.com/media/c2f457_7713c2af6773494586750e45133fb0fa~mv2.jpg/v1/fill/w_480,h_480,fp_0.38_0.29,q_90,enc_avif,quality_auto/c2f457_7713c2af6773494586750e45133fb0fa~mv2.jpg",
+   "https://static.wixstatic.com/media/c2f457_087a9774950b4b7893b3919e04f84cbd~mv2.jpg/v1/fit/w_480,h_480,q_90,enc_avif,quality_auto/c2f457_087a9774950b4b7893b3919e04f84cbd~mv2.jpg",
+   "https://static.wixstatic.com/media/c2f457_911528c2395442f0b13661c3a9a2a173~mv2.jpg/v1/fit/w_480,h_480,q_90,enc_avif,quality_auto/c2f457_911528c2395442f0b13661c3a9a2a173~mv2.jpg",
+   "https://static.wixstatic.com/media/c2f457_bb7a694776ac49e490f24d9a361be4f9~mv2.jpg/v1/fill/w_480,h_480,fp_0.51_0.45,q_90,enc_avif,quality_auto/c2f457_bb7a694776ac49e490f24d9a361be4f9~mv2.jpg",
+   "https://static.wixstatic.com/media/c2f457_19378b16b4444faba1edef01a24244b0~mv2.jpg/v1/fit/w_480,h_480,q_90,enc_avif,quality_auto/c2f457_19378b16b4444faba1edef01a24244b0~mv2.jpg",
+   "https://static.wixstatic.com/media/c2f457_3dcae04a2b204beb91169c09c84e3f7a~mv2.jpg/v1/fit/w_480,h_480,q_90,enc_avif,quality_auto/c2f457_3dcae04a2b204beb91169c09c84e3f7a~mv2.jpg"
+  ],
+  "prices": [],
+  "documents": [],
+  "weddingPage": "https://www.hazeltonmanor.com/wedding-venue",
+  "fetchedAt": "2026-12-09T02:49:06.928Z"
+ },
+ "https://www.oldmilltoronto.com/": {
+  "url": "https://www.oldmilltoronto.com/",
+  "title": "Old Mill Toronto",
+  "description": "Discover stunning wedding spaces in Toronto at Old Mill Toronto. Explore our customizable wedding packages and elegant venue, perfect for your dream wedding. Book your wedding today!",
+  "images": [
+   "https://www.oldmilltoronto.com/wp-content/uploads/2024/04/0053-Guild-Hall-1920x960-1.jpg",
+   "https://www.oldmilltoronto.com/wp-content/uploads/2024/10/Westminster-Wedding-1-min.jpeg",
+   "https://www.oldmilltoronto.com/wp-content/uploads/2024/10/Guildhall-4.jpeg",
+   "https://www.oldmilltoronto.com/wp-content/uploads/2024/11/Secret-Garden-1-min.jpg",
+   "https://www.oldmilltoronto.com/wp-content/uploads/2025/01/Instagram-Post-Wedding-.jpg",
+   "https://www.oldmilltoronto.com/wp-content/uploads/2024/04/Old-Mill-Wedding-Chapel_12.jpg",
+   "https://www.oldmilltoronto.com/wp-content/uploads/2026/08/Suzie_vinnick_jazz_event.jpg",
+   "https://www.oldmilltoronto.com/wp-content/uploads/2024/10/Print-Room-in-Dining-Room-min-2048x1365.jpeg",
+   "https://www.oldmilltoronto.com/wp-content/uploads/2026/11/Private-Events-Entire-Dining-Room-.jpeg",
+   "https://www.oldmilltoronto.com/wp-content/uploads/2024/04/Dining-Room-Jazz-Lounge-Stage.jpeg",
+   "https://www.oldmilltoronto.com/wp-content/uploads/2026/11/uniq_events.jpg",
+   "https://www.oldmilltoronto.com/wp-content/uploads/2024/11/Real-Weddings-1-min-e1736523612144.jpeg"
+  ],
+  "prices": [],
+  "documents": [],
+  "weddingPage": "https://www.oldmilltoronto.com/weddings/",
+  "fetchedAt": "2026-12-09T02:49:07.354Z"
+ },
+ "https://kortright.org/": {
+  "url": "https://kortright.org/",
+  "title": "Kortright Centre for Conservation",
+  "description": "What Makes a Kortright Wedding Truly One of a Kind Nestled within a breathtaking 325-hectare woodland preserve, offering stunning views in every season.",
+  "images": [
+   "https://kortright.org/app/uploads/2017/11/KORTRIGHT_WEDDING_VENUE_GLASS_HOUSE.jpg",
+   "https://kortright.org/app/uploads/2026/11/kortright-mcf-2026_1.jpg",
+   "https://kortright.org/app/uploads/2026/04/tns-kortright-homepage_april2026.jpg",
+   "https://kortright.org/app/uploads/2024/11/Kortright_Saplings-Seedlings-Homepage_NEW-Nov11-2024.jpg",
+   "https://kortright.org/app/uploads/2025/04/kortright-family-experiences-HOMEPAGE-2025.jpg",
+   "https://kortright.org/app/uploads/2022/01/kortright-homepage-plan-your-visit-2022_THMBNL.jpg",
+   "https://kortright.org/app/uploads/2022/07/kortright-corporate-teambuilding-homepage-THMBNL-july2022.jpg",
+   "https://kortright.org/app/uploads/2025/04/kortright-outdoor-family-experience-2025_THMBNL.jpg",
+   "https://kortright.org/app/uploads/2026/04/trca-nature-school-kortright-weekends_THMBNL.jpg"
+  ],
+  "prices": [],
+  "documents": [
+   {
+    "label": "5356-Kortright_WeddingBrochure_Oct6.pdf",
+    "url": "https://kortright.org/app/uploads/2026/10/5356-Kortright_WeddingBrochure_Oct6.pdf"
+   }
+  ],
+  "weddingPage": "https://kortright.org/wedding",
+  "fetchedAt": "2026-12-09T02:49:07.919Z"
+ },
+ "https://estatesofsunnybrook.com/": {
+  "url": "https://estatesofsunnybrook.com/",
+  "title": "Estates of Sunnybrook",
+  "description": "Estates of Sunnybrook",
+  "images": [
+   "https://estatesofsunnybrook.com/images/banner.jpg"
+  ],
+  "prices": [],
+  "documents": [],
+  "fetchedAt": "2026-12-09T02:49:08.106Z"
+ },
+ "https://www.chateauleparc.ca/": {
+  "url": "https://www.chateauleparc.ca/",
+  "title": "Chateau Le Parc ",
+  "description": "",
+  "images": [
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/ef83074f-3791-4b03-a5dd-1060ab8af6eb/Chateau-Le-Parc-Event-Centre-e1518730079558.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/21bdf6d6-037d-4f55-bd42-e69e305bc9ef/Chateau-Le-Parc-Event-Centre-e1518730079558.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/f312e71b-711f-406b-94b8-08e6567f80fb/wedding-cerimonies3.jpeg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/df5052d1-c075-4c6f-8828-40fbb15cf050/Chateau-Le-Parc-Event-Centre-e1518730079558.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/283e7b3e-492c-4d74-b4c5-f17fa14b02c6/ChateauLeParc_CMYK+6.png?format=1500w",
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/fb9c8d38-e67a-438b-885e-d3185ac9bf21/73-WED-Nicole%26Luca-SneakPeaks-LRWW-L11_7613.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/f9b418e2-1652-4d62-8681-15e1ae59f9ad/ChateauLeParc_CMYK+7.png?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/61e51a68-6294-4c58-b1a1-89d49b76948a/181020-1022.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/571bdc20-8b8e-4aeb-b8ed-dd55401354da/180902-1127.jpg?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/f6d232df-b8d8-4366-9d30-46ab0e13dec3/Screenshot+Royal+Orchid+florist+x2.png?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/fea0eb46-7a26-4653-92ed-4279bf3c8f1f/0871.JPG?format=2500w",
+   "https://images.squarespace-cdn.com/content/v1/6181557d784dfa1e45d9affe/f0b1376a-7bc3-450c-8c60-ded47baa0d16/67-WED-Nicole%26Luca-SneakPeaks-LRWW-L14_6201.jpg?format=2500w"
+  ],
+  "prices": [],
+  "documents": [
+   {
+    "label": "View Our 2027 Wedding Menu Packages",
+    "url": "https://www.chateauleparc.ca/s/20250501-CLP-Menu-Package-2027.pdf"
+   },
+   {
+    "label": "View Our 2028 Wedding Menu Packages",
+    "url": "https://www.chateauleparc.ca/s/20260603-CLP-Menu-Package-2028.pdf"
+   }
+  ],
+  "weddingPage": "https://www.chateauleparc.ca/weddings",
+  "fetchedAt": "2026-12-09T02:49:08.503Z"
+ }
+}

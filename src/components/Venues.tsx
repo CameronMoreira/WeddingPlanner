@@ -22,6 +22,13 @@ interface SitePreview {
 }
 
 const previewCache = new Map<string, Promise<SitePreview>>()
+
+/** hosted build: previews saved by `npm run snapshot:previews` (public/previews.json) */
+let snapshot: Promise<Record<string, SitePreview>> | null = null
+const loadSnapshot = () =>
+  (snapshot ??= fetch(`${import.meta.env.BASE_URL}previews.json`)
+    .then((r): Promise<Record<string, SitePreview>> | Record<string, SitePreview> => (r.ok ? r.json() : {}))
+    .catch(() => ({}) as Record<string, SitePreview>))
 function loadPreview(url: string, refresh = false) {
   if (refresh) previewCache.delete(url)
   const unavailable = (error: string): SitePreview => ({ url, title: '', description: '', images: [], prices: [], documents: [], fetchedAt: new Date().toISOString(), error })
@@ -29,7 +36,7 @@ function loadPreview(url: string, refresh = false) {
     previewCache.set(
       url,
       STATIC_SITE
-        ? Promise.resolve(unavailable('live website info only works in the local app'))
+        ? loadSnapshot().then((s) => s[url] ?? unavailable('no saved snapshot of this site'))
         : fetch(`/api/preview?url=${encodeURIComponent(url)}${refresh ? '&refresh=1' : ''}`)
             .then((r) => r.json())
             .catch(() => unavailable('the local server is not running')),
@@ -360,10 +367,12 @@ export function VenueDetail({ v, state, update, onClose }: { v: VenueInfo; state
         {v.website && (
           <section>
             <div className="row between">
-              <h3>From their website (live)</h3>
-              <button className="ghost" onClick={refresh}>
-                Refresh
-              </button>
+              <h3>From their website {STATIC_SITE ? '(saved snapshot)' : '(live)'}</h3>
+              {!STATIC_SITE && (
+                <button className="ghost" onClick={refresh}>
+                  Refresh
+                </button>
+              )}
             </div>
             {loading && <p className="muted small">Reading their site…</p>}
             {data?.error && <p className="muted small">Couldn't read the site ({data.error}). Open it directly instead.</p>}
