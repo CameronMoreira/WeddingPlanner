@@ -8,7 +8,7 @@
  * site by the local server (see /api/preview in vite.config.ts); nothing is copied into this repo.
  */
 
-export type VenueType = 'Banquet hall' | 'Golf club' | 'Historic / estate' | 'Rustic / barn' | 'Nature centre' | 'Cultural / downtown' | 'Intimate / micro'
+export type VenueType = 'Banquet hall' | 'Golf club' | 'Historic / estate' | 'Nature centre' | 'Cultural / downtown' | 'Intimate / micro'
 
 export interface VenueInfo {
   id: string
@@ -102,31 +102,6 @@ export const VENUES: VenueInfo[] = [
     sources: [{ label: 'Irish Hills weddings', url: 'https://irishhillsgolf.com/wedding-events/thank-you-2/' }],
   },
   {
-    id: 'orchard-view',
-    name: 'Orchard View',
-    region: 'Ottawa',
-    area: 'Greely, ~25 min south of downtown Ottawa',
-    website: 'https://www.orchardview.ca/',
-    types: ['Rustic / barn', 'Historic / estate'],
-    perPerson: [119, 169],
-    minGuests: 30,
-    maxGuests: 400,
-    allInclusive: true,
-    summary: 'Popular countryside wedding and event centre with orchard and garden grounds. Strong fall photos. All-inclusive pricing keeps planning simple.',
-    included: ['All-inclusive packages (food, service, setup)'],
-    food: ['In-house catering ($129–$179 per head on Bridebook)'],
-    considerations: [
-      'Sources disagree: Eventective lists all-inclusive $119–$169 pp (50–400 guests, $180 pp for 30–50), while Bridebook lists catering $129–$179 pp plus venue hire of $2,500–$5,500. Ask which applies in 2027.',
-      'About 30–40 min from downtown Ottawa churches',
-    ],
-    pricingNote: 'All-inclusive $119–$169 pp for 50+ guests (Eventective). Possible separate venue hire of $2,500–$5,500 (Bridebook).',
-    confidence: 'directory',
-    sources: [
-      { label: 'Eventective', url: 'https://www.eventective.com/greely-on/orchard-view-wedding-event-centre-210778.html' },
-      { label: 'Bridebook', url: 'https://bridebook.com/ca-en/wedding-venues/orchard-view-greely-ontario-ca0Y10p0gn' },
-    ],
-  },
-  {
     id: 'ashlar',
     name: 'Ashlar',
     region: 'Ottawa',
@@ -144,24 +119,6 @@ export const VENUES: VenueInfo[] = [
     pricingNote: 'Published on the venue\'s all-inclusive page: $139 / $159 / $179 per guest by tier.',
     confidence: 'venue-published',
     sources: [{ label: 'Ashlar all-inclusive', url: 'https://ashlarottawa.ca/weddings/all-inclusive' }],
-  },
-  {
-    id: 'temples',
-    name: 'Temple\'s Sugar Bush',
-    region: 'Ottawa',
-    area: 'Lanark County, ~45–60 min west of Ottawa',
-    website: 'https://templescountryweddings.ca/',
-    types: ['Rustic / barn'],
-    perPerson: [177, 187],
-    minGuests: 50,
-    allInclusive: true,
-    summary: 'Country wedding venue in a working sugar bush with a rustic hall. Very "fall wedding", but well over your per-guest budget and a drive from Ottawa churches.',
-    included: ['Wedding packages per person'],
-    food: ['Packages priced per person by day of week'],
-    considerations: ['Minimums of 50–100 adults depending on the day', 'Far from city churches; plan a shuttle'],
-    pricingNote: 'Venue\'s own page for May–October 2026: $177–$187 per person depending on the day, minimums 50–100 adults.',
-    confidence: 'venue-published',
-    sources: [{ label: 'Temple\'s prices & packages', url: 'https://templescountryweddings.ca/wedding-packages/' }],
   },
   {
     id: 'nac',
