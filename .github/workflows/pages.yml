@@ -24,6 +24,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # pick up spreadsheet edits for the map page
+      - run: npm run sync:venues
       - run: npm run build
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/

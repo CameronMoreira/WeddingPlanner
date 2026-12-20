@@ -209,7 +209,7 @@ select.status.declined { background: #f1efec; color: var(--muted); }
 /* ---------- venues ---------- */
 .filters { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
 .filters select { width: auto; }
-.filters .seg { margin: 0; }
+.filters .seg { margin: 0; flex-wrap: wrap; }
 .filters label.check { margin: 0; }
 .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .vcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: box-shadow .15s, transform .15s; display: flex; flex-direction: column; }
@@ -299,3 +299,23 @@ select.avail.hold { background: var(--amber-soft); }
 .good { color: var(--green) !important; }
 .callout { background: var(--green-soft); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
 .callout p { margin: 0; }
+
+/* venue map */
+.mapwrap { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: stretch; }
+/* isolate keeps Leaflet's high z-indexes from covering the rest of the app */
+.mapbox { height: 70vh; min-height: 420px; border-radius: var(--radius); border: 1px solid var(--line); isolation: isolate; font: inherit; }
+.mappanel { height: 70vh; min-height: 420px; overflow-y: auto; overflow-wrap: anywhere; }
+.maplinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.pin { display: block; width: 100%; height: 100%; border-radius: 50% 50% 50% 0; transform: rotate(-45deg) scale(.82); border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(43, 39, 36, .45); }
+.pin.on { border-width: 4px; box-shadow: 0 0 0 2px var(--ink); }
+.leaflet-marker-icon:focus-visible .pin { box-shadow: 0 0 0 3px var(--ink); }
+.pindot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
+.pin.low, .pindot.low { background: #3f7d4e; }
+.pin.mid, .pindot.mid { background: #e0a526; }
+.pin.high, .pindot.high { background: #a8321f; }
+.pin.none, .pindot.none { background: #6b7480; }
+@media (max-width: 900px) {
+  .mapwrap { grid-template-columns: minmax(0, 1fr); }
+  .mapbox { height: 55vh; min-height: 320px; }
+  .mappanel { height: auto; min-height: 0; }
+}

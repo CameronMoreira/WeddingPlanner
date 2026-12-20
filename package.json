@@ -8,20 +8,24 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "snapshot:previews": "node scripts/snapshot-previews.ts"
+    "snapshot:previews": "node scripts/snapshot-previews.ts",
+    "sync:venues": "node scripts/sync-venue-map.ts"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
+    "leaflet": "^1.9.4",
     "nodemailer": "^10.6.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.6",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "fflate": "^0.8.4",
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"

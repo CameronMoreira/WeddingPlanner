@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { usePersistentState } from './store'
 import type { AppState } from './types'
 import { Preferences } from './components/Preferences'
@@ -12,14 +12,17 @@ import { Favourites, Venues } from './components/Venues'
 import { Reading } from './components/Reading'
 import { STATIC_SITE } from './env'
 
+const VenueMap = lazy(() => import('./components/VenueMap'))
+
 export type Update = (fn: (s: AppState) => AppState) => void
-export type Tab = 'overview' | 'timeline' | 'venues' | 'favourites' | 'vendors' | 'budget' | 'outreach' | 'guests' | 'reading' | 'advice' | 'settings'
+export type Tab = 'overview' | 'timeline' | 'venues' | 'map' | 'favourites' | 'vendors' | 'budget' | 'outreach' | 'guests' | 'reading' | 'advice' | 'settings'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'reading', label: 'Need to know' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'venues', label: 'Venues' },
+  { id: 'map', label: 'Map' },
   { id: 'favourites', label: '★ Favourites' },
   { id: 'vendors', label: 'Vendors' },
   { id: 'outreach', label: 'Outreach' },
@@ -80,6 +83,11 @@ export default function App() {
         {tab === 'overview' && <Overview state={state} go={setTab} />}
         {tab === 'timeline' && <Timeline state={state} update={update} />}
         {tab === 'venues' && <Venues state={state} update={update} />}
+        {tab === 'map' && (
+          <Suspense fallback={<div className="loading">Loading the map…</div>}>
+            <VenueMap />
+          </Suspense>
+        )}
         {tab === 'favourites' && <Favourites state={state} update={update} goVenues={() => setTab('venues')} />}
         {tab === 'reading' && <Reading state={state} update={update} />}
         {tab === 'vendors' && <Vendors state={state} update={update} />}

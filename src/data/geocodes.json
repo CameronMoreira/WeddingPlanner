@@ -1,0 +1,398 @@
+{
+ "Sala San Marco | 215 Preston St, Ottawa, ON K1R 7R1": {
+  "lat": 45.40586,
+  "lon": -75.712203,
+  "precision": "address",
+  "matched": "Sala San Marco Centre, 215, Preston Street, Centretown West, Centretown, Somerset, Ottawa, Eastern Ontario, Ontario, K1R 6S9, Canada"
+ },
+ "Irish Hills Golf & Country Club | 3248 Carp Rd, Carp, ON K0A 1L0": {
+  "lat": 45.32593,
+  "lon": -76.008013,
+  "precision": "address",
+  "matched": "3248, Carp Road, West Carleton-March, Ottawa, Eastern Ontario, Ontario, K0A 1L0, Canada"
+ },
+ "Ashlar | 2876 Munster Rd, Munster, ON K0A 3P0": {
+  "lat": 45.164182,
+  "lon": -75.939516,
+  "precision": "address",
+  "matched": "Ashlar, 2876, Munster Road, Munster, Ottawa, Eastern Ontario, Ontario, K0A 3P0, Canada"
+ },
+ "National Arts Centre | 1 Elgin St, Ottawa, ON": {
+  "lat": 45.423158,
+  "lon": -75.693829,
+  "precision": "address",
+  "matched": "Southam Hall, 1, Elgin Street, Centretown, Somerset, Ottawa, Eastern Ontario, Ontario, K1P 5W1, Canada"
+ },
+ "Paradise Banquet Hall | 7601 Jane St, Vaughan, ON L4K 1X2": {
+  "lat": 43.791238,
+  "lon": -79.522505,
+  "precision": "address",
+  "matched": "Paradise Banquet Hall, 7601, Jane Street, Vaughan Metropolitan Centre, Concord, Vaughan, York Region, Ontario, L4K 1A4, Canada"
+ },
+ "Millennium Gardens Banquet Centre | 20 Polonia Ave, Unit 100, Brampton, ON L6Y 0K9": {
+  "lat": 43.642865,
+  "lon": -79.761773,
+  "precision": "address",
+  "matched": "EuroMax Foods, 20, Polonia Avenue, Brampton, Peel Region, Ontario, L6Y 0K9, Canada"
+ },
+ "Hazelton Manor | 99 Peelar Rd, Concord (Vaughan), ON L4K 1A3": {
+  "lat": 43.788022,
+  "lon": -79.520236,
+  "precision": "address",
+  "matched": "Hazelton Manor, 99, Peelar Road, Concord, Vaughan, York Region, Ontario, L4K 1A3, Canada"
+ },
+ "Universal EventSpace | 6250 Highway 7, Vaughan, ON L4H 4G3": {
+  "lat": 43.774719,
+  "lon": -79.625521,
+  "precision": "name",
+  "matched": "Universal Eventspace, Vaughan Valley Boulevard, Vaughan, York Region, Ontario, L4H 3H9, Canada"
+ },
+ "Old Mill Toronto | 21 Old Mill Rd, Toronto, ON M8X 1G5": {
+  "lat": 43.650951,
+  "lon": -79.493431,
+  "precision": "address",
+  "matched": "The Old Mill, 21, Old Mill Road, Kingsway South, Etobicoke—Lakeshore, Etobicoke, Toronto, Ontario, M8X 0A5, Canada"
+ },
+ "Kortright Centre for Conservation | 9550 Pine Valley Dr, Woodbridge, ON": {
+  "lat": 43.8279,
+  "lon": -79.59619,
+  "precision": "manual",
+  "matched": "OpenStreetMap"
+ },
+ "Chateau Le Parc | 1745 Langstaff Rd, Vaughan, ON L4K 2H2": {
+  "lat": 43.822248,
+  "lon": -79.486216,
+  "precision": "address",
+  "matched": "1745, Langstaff Road, Vaughan, York Region, Ontario, L4K 2S4, Canada"
+ },
+ "The Stella Collective (Cellar 52 / Elle by Stella) | 1430 King St N, St. Jacobs, ON (Cellar 52)": {
+  "lat": 43.540251,
+  "lon": -80.552764,
+  "precision": "address",
+  "matched": "Block Three Brewing Company, 1430, King Street North, St. Jacobs, Woolwich, Region of Waterloo, Southwestern Ontario, Ontario, N0B 2N0, Canada"
+ },
+ "Mississauga Grand Banquet & Event Centre | 35 Brunel Rd, Mississauga, ON L4Z 3E8": {
+  "lat": 43.626103,
+  "lon": -79.677172,
+  "precision": "address",
+  "matched": "35, Brunel Road, Britannia East Business Park, Mississauga, Peel Region, Ontario, L4Z 3W7, Canada"
+ },
+ "The Carlu | 444 Yonge St, 7th Floor, Toronto, ON M5B 2H4": {
+  "lat": 43.660509,
+  "lon": -79.383427,
+  "precision": "address",
+  "matched": "College Park, 444, Yonge Street, Yonge-Bay Corridor, Downtown, University—Rosedale, Toronto, Ontario, M4Y 1X4, Canada"
+ },
+ "Jump | 18 Wellington St W, Toronto, ON M5L 1G4": {
+  "lat": 43.647756,
+  "lon": -79.378072,
+  "precision": "address",
+  "matched": "18, Wellington Street West, Commerce Court, Downtown, Toronto Centre, Toronto, Ontario, M5L 1A0, Canada"
+ },
+ "Village Loft | 2901 Bayview Ave, Toronto (North York), ON": {
+  "lat": 43.768934,
+  "lon": -79.38564,
+  "precision": "address",
+  "matched": "Bayview Village, 2901, Bayview Avenue, Bayview Village, Don Valley North, North York, Toronto, Ontario, M2N 3H6, Canada"
+ },
+ "Ascott Parc Event Centre | 2839 Rutherford Rd, Concord (Vaughan), ON L4K 2N7": {
+  "lat": 43.83187,
+  "lon": -79.52716,
+  "precision": "manual",
+  "matched": "OpenStreetMap"
+ },
+ "Terrace Banquet Centre | 1680 Creditstone Rd, Concord (Vaughan), ON": {
+  "lat": 43.831,
+  "lon": -79.52288,
+  "precision": "manual",
+  "matched": "OpenStreetMap"
+ },
+ "The Great Hall, Hart House (U of T) | 7 Hart House Circle, Toronto, ON M5S 3H3": {
+  "lat": 43.663917,
+  "lon": -79.393968,
+  "precision": "address",
+  "matched": "Hart House, 7, Hart House Circle, Downtown, University, University—Rosedale, Toronto, Ontario, M5S 3H3, Canada"
+ },
+ "Royal Canadian Legion Branch 486 (Bronte Legion) | 79 Jones St, Oakville, ON L6L 3E6": {
+  "lat": 43.395215,
+  "lon": -79.708932,
+  "precision": "address",
+  "matched": "79, Jones Street, Bronte Village, Bronte, Oakville, Halton Region, Ontario, L6L 1H8, Canada"
+ },
+ "Glenerin Inn & Spa | 1695 The Collegeway, Mississauga, ON L5L 3S7": {
+  "lat": 43.544218,
+  "lon": -79.664884,
+  "precision": "address",
+  "matched": "The Glenerin Inn, 1695, The Collegeway, Erin Mills, Mississauga, Peel Region, Ontario, L5L 2P3, Canada"
+ },
+ "Hotel Ocho | 195 Spadina Ave, Toronto, ON M5T 2C3": {
+  "lat": 43.649976,
+  "lon": -79.396424,
+  "precision": "address",
+  "matched": "Hotel Ocho, 195, Spadina Avenue, Chinatown, Downtown, Kensington-Chinatown, Spadina—Fort York, Toronto, Ontario, M5T 2C5, Canada"
+ },
+ "Lodge on Queen | 251 Queen St W, Toronto, ON M5V 1Z4": {
+  "lat": 43.650262,
+  "lon": -79.388819,
+  "precision": "address",
+  "matched": "251, Queen Street West, Entertainment District, Downtown, Wellington Place, Spadina—Fort York, Toronto, Ontario, M5V 1Z1, Canada"
+ },
+ "Bellamy Loft | 1230 Sheppard Ave W, Unit 4, North York, ON M3K 1Z9": {
+  "lat": 43.754869,
+  "lon": -79.478886,
+  "precision": "address",
+  "matched": "1230, Sheppard Avenue West, York University Heights, York Centre, North York, Toronto, Ontario, M3J 1Z4, Canada"
+ },
+ "TCE on Sterling | 213 Sterling Rd, Unit 107B, Toronto, ON M6R 2B2": {
+  "lat": 43.65553,
+  "lon": -79.446236,
+  "precision": "address",
+  "matched": "213 Sterling Road, 213, Sterling Road, Junction Triangle, Davenport, Toronto, Ontario, M6P 4J6, Canada"
+ },
+ "St. Joseph's Banquet & Conference Centre | 300 River Oaks Blvd E, Oakville, ON L6H 5T1": {
+  "lat": 43.47644,
+  "lon": -79.7051,
+  "precision": "manual",
+  "matched": "OpenStreetMap (St. Joseph's Ukrainian Catholic Church, at the east end of River Oaks Blvd E)"
+ },
+ "The Good Earth Food and Wine Co. | Beamsville (Lincoln), ON L0R 1B3": {
+  "lat": 43.17761,
+  "lon": -79.48717,
+  "precision": "manual",
+  "matched": "OpenStreetMap (4556 Lincoln Ave)"
+ },
+ "Royal Niagara Golf Club | 1 Niagara on the Green Blvd, Niagara-on-the-Lake, ON L0R 2B0": {
+  "lat": 43.14419,
+  "lon": -79.17319,
+  "precision": "manual",
+  "matched": "Bridebook listing"
+ },
+ "Queen's Landing | 155 Byron St, Niagara-on-the-Lake, ON L0S 1J0": {
+  "lat": 43.254185,
+  "lon": -79.064557,
+  "precision": "address",
+  "matched": "Queen's Landing, 155, Byron Street, Niagara-on-the-Lake, Niagara Region, Ontario, L0S 1J0, Canada"
+ },
+ "Pillar and Post | 48 John St W, Niagara-on-the-Lake, ON L0S 1J0": {
+  "lat": 43.249012,
+  "lon": -79.077671,
+  "precision": "address",
+  "matched": "Pillar and Post, 48, John Street West, Niagara-on-the-Lake, Niagara Region, Ontario, L0S 1J0, Canada"
+ },
+ "Niagara Parks Weddings | 7400 Portage Rd, Niagara Falls, ON L2E 6T2": {
+  "lat": 43.07793,
+  "lon": -79.079631,
+  "precision": "address",
+  "matched": "Niagara Parks Welcome Centre, 7400, Portage Road, Niagara Falls, Niagara Region, Ontario, L2G 3W7, Canada"
+ },
+ "Inn on the Twenty | 3845 Main St, Jordan Station, ON L0R 1S0": {
+  "lat": 43.149591,
+  "lon": -79.369642,
+  "precision": "address",
+  "matched": "Inn On The Twenty, 3845, Main Street, Jordan, Lincoln, Niagara Region, Ontario, L0R 1S0, Canada"
+ },
+ "DoubleTree Fallsview Resort & Spa | 6039 Fallsview Blvd, Niagara Falls, ON L2G 3V6": {
+  "lat": 43.087246,
+  "lon": -79.083941,
+  "precision": "address",
+  "matched": "DoubleTree Fallsview by Hilton, 6039, Fallsview Boulevard, Niagara Falls, Niagara Region, Ontario, L2G 3V6, Canada"
+ },
+ "The Jordan Hotel (Ramada by Wyndham) | 2793 Beacon Blvd, Jordan Station, ON L0R 2E0": {
+  "lat": 43.18297,
+  "lon": -79.36696,
+  "precision": "manual",
+  "matched": "Bridebook listing"
+ },
+ "Harbour Estates Winery | 4362 Jordan Rd, Lincoln, ON L0R 1S0": {
+  "lat": 43.173832,
+  "lon": -79.361404,
+  "precision": "address",
+  "matched": "Harbour Estates Winery Ltd., 4362, Jordan Road, Jordan Station, Jordan, Lincoln, Niagara Region, Ontario, L0R 1S0, Canada"
+ },
+ "Delphi Banquet Facilities | 4414 Portage Rd, Niagara Falls, ON L2E 6A4": {
+  "lat": 43.10958,
+  "lon": -79.09592,
+  "precision": "manual",
+  "matched": "Bridebook listing"
+ },
+ "Stone Mill Ballroom | 271 Merritt St, St. Catharines, ON L2T 1K1": {
+  "lat": 43.137121,
+  "lon": -79.2142,
+  "precision": "address",
+  "matched": "Stonemill Inn, 271, Merritt Street, Merritton, St. Catharines, Niagara Region, Ontario, L2T 1K1, Canada"
+ },
+ "Club Roma | 125 Vansickle Rd, St. Catharines, ON L2S 3W4": {
+  "lat": 43.127975,
+  "lon": -79.269787,
+  "precision": "address",
+  "matched": "125, Vansickle Road, St. Catharines, Niagara Region, Ontario, L2S 3W5, Canada"
+ },
+ "Lundy Manor Wine Cellars | 9941 Lundy's Lane, Niagara Falls, ON L2H 0T8": {
+  "lat": 43.08603,
+  "lon": -79.16779,
+  "precision": "manual",
+  "matched": "Bridebook listing"
+ },
+ "Spirit in Niagara Distillery | 458 Lakeshore Rd, Niagara-on-the-Lake, ON L0S 1J0": {
+  "lat": 43.228035,
+  "lon": -79.176405,
+  "precision": "address",
+  "matched": "458, Lakeshore Road, Niagara-on-the-Lake, Niagara Region, Ontario, L2M 1P3, Canada"
+ },
+ "Peninsula Ridge Estates Winery | 5600 King St, Lincoln (Beamsville), ON L0R 1B3": {
+  "lat": 43.176565,
+  "lon": -79.50918,
+  "precision": "address",
+  "matched": "Peninsula Ridge Estate Winery, 5600, King Street, Beamsville, Lincoln, Niagara Region, Ontario, L0R 1B0, Canada"
+ },
+ "Sue-Ann Staff Estate Winery | 3210 Staff Ave, Jordan, ON L0R 1S0": {
+  "lat": 43.121,
+  "lon": -79.35562,
+  "precision": "manual",
+  "matched": "OpenStreetMap"
+ },
+ "Prince of Wales | 6 Picton St, Niagara-on-the-Lake, ON L0S 1J0": {
+  "lat": 43.254472,
+  "lon": -79.070845,
+  "precision": "address",
+  "matched": "Prince of Wales, 6, Picton Street, Niagara-on-the-Lake, Niagara Region, Ontario, L0S 1J0, Canada"
+ },
+ "Rockway Vineyards | 3290 Ninth St, St. Catharines, ON L2R 6P7": {
+  "lat": 43.12585,
+  "lon": -79.31377,
+  "precision": "manual",
+  "matched": "OpenStreetMap"
+ },
+ "The Gate House | 142 Queen St, Niagara-on-the-Lake, ON L0S 1J0": {
+  "lat": 43.25684,
+  "lon": -79.075265,
+  "precision": "address",
+  "matched": "142, Queen Street, Niagara-on-the-Lake, Niagara Region, Ontario, L0S 1J0, Canada"
+ },
+ "John-Michael's Banquet | 1368 Upper's Ln, Thorold, ON L2V 1A8": {
+  "lat": 43.08832,
+  "lon": -79.19824,
+  "precision": "manual",
+  "matched": "OpenStreetMap"
+ },
+ "St. Catharines Golf and Country Club | 70 Westchester Ave, St. Catharines, ON L2R 3P4": {
+  "lat": 43.151827,
+  "lon": -79.23186,
+  "precision": "address",
+  "matched": "St. Catharines Golf & Country Club, 70, Westchester Avenue, St. Catharines, Niagara Region, Ontario, L2R 3P4, Canada"
+ },
+ "White Oaks Conference & Resort Spa | 253 Taylor Rd, Niagara-on-the-Lake, ON L0S 1J0": {
+  "lat": 43.156358,
+  "lon": -79.166341,
+  "precision": "address",
+  "matched": "White Oaks Resort, 253, Taylor Road, Niagara-on-the-Lake, Niagara Region, Ontario, L2M 7P3, Canada"
+ },
+ "Club Capri | 36 Cleveland St, Thorold, ON L2V 3K4": {
+  "lat": 43.118487,
+  "lon": -79.200343,
+  "precision": "address",
+  "matched": "36, Cleveland Street, Thorold, Niagara Region, Ontario, L2V 3L4, Canada"
+ },
+ "Americana Conference Resort & Spa | 8444 Lundy's Lane, Niagara Falls, ON L2H 1H4": {
+  "lat": 43.088416,
+  "lon": -79.139591,
+  "precision": "address",
+  "matched": "Americana Conference Resort Spa & Waterpark, 8444, Lundy's Lane, Niagara Falls, Niagara Region, Ontario, L2H 1H5, Canada"
+ },
+ "Château des Charmes | 1025 York Rd, St. Davids (Niagara-on-the-Lake), ON L0S 1P0": {
+  "lat": 43.155898,
+  "lon": -79.125054,
+  "precision": "address",
+  "matched": "Chateau Des Charmes, 1025, York Road, St. Davids, Niagara-on-the-Lake, Niagara Region, Ontario, L0S 1P0, Canada"
+ },
+ "The Hare Wine Co. | 769 Niagara Stone Rd, Niagara-on-the-Lake, ON L0S 1J0": {
+  "lat": 43.195061,
+  "lon": -79.156201,
+  "precision": "address",
+  "matched": "The Hare Wine Co., 769, Niagara Stone Road, Niagara-on-the-Lake, Niagara Region, Ontario, L2M 6Z2, Canada"
+ },
+ "Old Stone Inn Boutique Hotel | 6080 Fallsview Blvd, Niagara Falls, ON": {
+  "lat": 43.08695,
+  "lon": -79.08202,
+  "precision": "manual",
+  "matched": "OpenStreetMap"
+ },
+ "Amici's Banquet and Conference Centre | 2740 Merrittville Hwy, Thorold, ON L0S 1E5": {
+  "lat": 43.095322,
+  "lon": -79.241901,
+  "precision": "address",
+  "matched": "Amici's Banquet and Conference Centre, 2740, Merrittville Highway, Thorold, Niagara Region, Ontario, L2V 4Y6, Canada"
+ },
+ "Sheraton Fallsview | 5875 Falls Ave, Niagara Falls, ON L2G 3K7": {
+  "lat": 43.09061,
+  "lon": -79.073155,
+  "precision": "address",
+  "matched": "5875, Falls Avenue, Niagara Falls, Niagara Region, Ontario, L2G 3K7, Canada"
+ },
+ "Niagara Falls Marriott on the Falls | 6755 Fallsview Blvd, Niagara Falls, ON L2G 3W7": {
+  "lat": 43.077422,
+  "lon": -79.082811,
+  "precision": "address",
+  "matched": "Marriott on the Falls Hotel, 6755, Fallsview Boulevard, Niagara Falls, Niagara Region, Ontario, L2G 3W7, Canada"
+ },
+ "Hilton Niagara Falls/Fallsview Hotel & Suites | 6361 Fallsview Blvd, Niagara Falls, ON L2G 3V9": {
+  "lat": 43.082663,
+  "lon": -79.083188,
+  "precision": "address",
+  "matched": "Hilton Niagara Falls, 6361, Fallsview Boulevard, Niagara Falls, Niagara Region, Ontario, L2G 3V9, Canada"
+ },
+ "Four Points by Sheraton St. Catharines Niagara Suites | 3530 Schmon Pkwy, St. Catharines, ON L2V 4Y6": {
+  "lat": 43.11789,
+  "lon": -79.23761,
+  "precision": "manual",
+  "matched": "OpenStreetMap"
+ },
+ "Hilton Garden Inn Niagara-on-the-Lake | 500 York Rd, Niagara-on-the-Lake, ON L0S 1J0": {
+  "lat": 43.161249,
+  "lon": -79.162717,
+  "precision": "address",
+  "matched": "Hilton Garden Inn Niagara-on-the-Lake, 500, York Road, Niagara-on-the-Lake, Niagara Region, Ontario, L0S 1J0, Canada"
+ },
+ "The Hawk Golf Club (formerly Peninsula Lakes) | 569 Highway 20 W, Fenwick, ON L0S 1C0": {
+  "lat": 43.04323,
+  "lon": -79.33845,
+  "precision": "manual",
+  "matched": "OpenStreetMap"
+ },
+ "Twenty Valley Golf & Country Club | 3814 Yonge St, Vineland, ON L0R 2C0": {
+  "lat": 43.12172,
+  "lon": -79.40899,
+  "precision": "manual",
+  "matched": "OpenStreetMap"
+ },
+ "Lookout Point Country Club | 209 Tice Rd, Fonthill, ON L0S 1E5": {
+  "lat": 43.052874,
+  "lon": -79.301742,
+  "precision": "address",
+  "matched": "209, Tice Road, Fonthill, Pelham, Niagara Region, Ontario, L0S 1E5, Canada"
+ },
+ "The Casablanca Hotel | 4 Windward Dr, Grimsby, ON L3M 4E8": {
+  "lat": 43.210141,
+  "lon": -79.601459,
+  "precision": "address",
+  "matched": "The Casablanca Hotel, 4, Windward Drive, Grimsby-on-the-Lake, Grimsby, Niagara Region, Ontario, L3M 0H2, Canada"
+ },
+ "Club C Event Centre (Club Castropignano) | 700 Steele St, Port Colborne, ON L3K 4Z2": {
+  "lat": 42.89739,
+  "lon": -79.26033,
+  "precision": "address",
+  "matched": "700, Steele Street, Port Colborne, Niagara Region, Ontario, L3K 3S7, Canada"
+ },
+ "Queenston Mile Vineyard | 963 Queenston Rd, Niagara-on-the-Lake, ON L0S 1J0": {
+  "lat": 43.164894,
+  "lon": -79.124819,
+  "precision": "address",
+  "matched": "963, Queenston Road, St. Davids, Niagara-on-the-Lake, Niagara Region, Ontario, L0S 1P0, Canada"
+ },
+ "Estates of Sunnybrook | ": {
+  "lat": 43.72489,
+  "lon": -79.37375,
+  "precision": "manual",
+  "matched": "OpenStreetMap (Vaughan Estate, 80 Armistice Dr)"
+ }
+}
