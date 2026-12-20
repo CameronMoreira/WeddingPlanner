@@ -10,6 +10,8 @@ interface MapVenue {
   region: string
   address: string
   price?: number
+  /** how firm the price is, e.g. "Confirmed Saturday rate" */
+  basis?: string
   roomFee?: number
   website?: string
   notes: string
@@ -61,7 +63,10 @@ function Details({ v, close }: { v: MapVenue; close: () => void }) {
       <table className="table compact">
         <tbody>
           <tr>
-            <td>Price per person (cheapest)</td>
+            <td>
+              Per person, Saturday in October
+              {per != null && v.basis && <div className="muted small">{v.basis}</div>}
+            </td>
             <td className="r">{per != null ? <b>{money(per)}</b> : 'Not published'}</td>
           </tr>
           {per != null && all != null && (
@@ -85,7 +90,7 @@ function Details({ v, close }: { v: MapVenue; close: () => void }) {
             </>
           )}
           <tr>
-            <td>Room fee (cheapest)</td>
+            <td>Room fee</td>
             <td className="r">{v.roomFee != null ? money(v.roomFee) : 'None listed'}</td>
           </tr>
         </tbody>

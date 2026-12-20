@@ -49,12 +49,13 @@ const C = {
   name: col('venue name'),
   region: col('region'),
   address: col('address'),
-  price: col('price per person (cheapest'),
+  price: col('price per person (saturday'),
   room: col('venue room flat fee'),
   site: col('link to website'),
   notes: col('notes'),
   source: col('price source'),
   contact: col('wedding contact'),
+  basis: col('price basis'),
 }
 
 const cache: Record<string, Geocode> = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, 'utf8')) : {}
@@ -123,6 +124,7 @@ for (let r = 2; r <= ws.lastRow; r++) {
     region: ws.value(C.region + r) || 'Other',
     address,
     price: num(ws.value(C.price + r)),
+    basis: ws.value(C.basis + r) || undefined,
     roomFee: num(ws.value(C.room + r)),
     website: link(C.site + r),
     notes: ws.value(C.notes + r),
