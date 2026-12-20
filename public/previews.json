@@ -121,25 +121,6 @@
   "weddingPage": "https://www.millenniumgardens.ca/service/weddings/",
   "fetchedAt": "2026-12-18T22:15:11.865Z"
  },
- "https://www.hazeltonmanor.com/": {
-  "url": "https://www.hazeltonmanor.com/",
-  "title": "Hazelton",
-  "description": "Host your dream wedding at Hazelton Manor. Vaughan’s elegant ballroom venue with indoor receptions, full catering, and customizable wedding packages.",
-  "images": [
-   "https://static.wixstatic.com/media/c2f457_3bafd1a04c404bd3a5887da2ea9b4974~mv2.jpg/v1/fill/w_480,h_480,fp_0.46_0.46,q_90,enc_avif,quality_auto/c2f457_3bafd1a04c404bd3a5887da2ea9b4974~mv2.jpg",
-   "https://static.wixstatic.com/media/c2f457_b2dc48901e1443c7a5322fbae1f4fb02~mv2.jpg/v1/fit/w_480,h_480,q_90,enc_avif,quality_auto/c2f457_b2dc48901e1443c7a5322fbae1f4fb02~mv2.jpg",
-   "https://static.wixstatic.com/media/c2f457_7713c2af6773494586750e45133fb0fa~mv2.jpg/v1/fill/w_480,h_480,fp_0.38_0.29,q_90,enc_avif,quality_auto/c2f457_7713c2af6773494586750e45133fb0fa~mv2.jpg",
-   "https://static.wixstatic.com/media/c2f457_087a9774950b4b7893b3919e04f84cbd~mv2.jpg/v1/fit/w_480,h_480,q_90,enc_avif,quality_auto/c2f457_087a9774950b4b7893b3919e04f84cbd~mv2.jpg",
-   "https://static.wixstatic.com/media/c2f457_911528c2395442f0b13661c3a9a2a173~mv2.jpg/v1/fit/w_480,h_480,q_90,enc_avif,quality_auto/c2f457_911528c2395442f0b13661c3a9a2a173~mv2.jpg",
-   "https://static.wixstatic.com/media/c2f457_bb7a694776ac49e490f24d9a361be4f9~mv2.jpg/v1/fill/w_480,h_480,fp_0.51_0.45,q_90,enc_avif,quality_auto/c2f457_bb7a694776ac49e490f24d9a361be4f9~mv2.jpg",
-   "https://static.wixstatic.com/media/c2f457_19378b16b4444faba1edef01a24244b0~mv2.jpg/v1/fit/w_480,h_480,q_90,enc_avif,quality_auto/c2f457_19378b16b4444faba1edef01a24244b0~mv2.jpg",
-   "https://static.wixstatic.com/media/c2f457_3dcae04a2b204beb91169c09c84e3f7a~mv2.jpg/v1/fit/w_480,h_480,q_90,enc_avif,quality_auto/c2f457_3dcae04a2b204beb91169c09c84e3f7a~mv2.jpg"
-  ],
-  "prices": [],
-  "documents": [],
-  "weddingPage": "https://www.hazeltonmanor.com/wedding-venue",
-  "fetchedAt": "2026-12-18T22:15:12.216Z"
- },
  "https://www.oldmilltoronto.com/": {
   "url": "https://www.oldmilltoronto.com/",
   "title": "Old Mill Toronto",
