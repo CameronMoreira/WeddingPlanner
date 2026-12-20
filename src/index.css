@@ -319,3 +319,5 @@ select.avail.hold { background: var(--amber-soft); }
   .mapbox { height: 55vh; min-height: 320px; }
   .mappanel { height: auto; min-height: 0; }
 }
+
+.pill.unknown { background: #f1efec; color: var(--muted); }

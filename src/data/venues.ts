@@ -1,11 +1,9 @@
 /**
  * Venue catalogue: Ottawa and GTA reception venues.
  *
- * Researched Nov 28, 2026 from venue sites and wedding directories (Bridebook, Eventective, EventSource,
- * WeddingWire, WeddingHero and planning guides). Directory prices are often self-reported or out of date,
- * and sources disagree, so every venue keeps its source links and a confidence level. Treat prices as a
- * first filter only. Photos and the "From their website" section are pulled live from each venue's own
- * site by the local server (see /api/preview in vite.config.ts); nothing is copied into this repo.
+ * Prices come only from each venue's own website (or its operator's), for a Saturday in October where one is
+ * listed. A venue that doesn't publish prices has no perPerson. Photos and the "From their website" section are
+ * read from each venue's own site (see /api/preview in vite.config.ts); nothing is copied into this repo.
  */
 
 export type VenueType = 'Banquet hall' | 'Golf club' | 'Historic / estate' | 'Nature centre' | 'Cultural / downtown' | 'Intimate / micro'
@@ -17,8 +15,8 @@ export interface VenueInfo {
   area: string
   website?: string
   types: VenueType[]
-  /** per-person price range for a dinner reception, as published */
-  perPerson: [number, number]
+  /** per-person price for an October Saturday dinner, from the venue's own website; absent when they don't publish one */
+  perPerson?: [number, number]
   /** true when the published per-person price already includes tax and service/gratuity */
   includesTaxService?: boolean
   siteFee?: [number, number]
@@ -30,7 +28,7 @@ export interface VenueInfo {
   food: string[]
   considerations: string[]
   pricingNote: string
-  confidence: 'venue-published' | 'directory' | 'estimate'
+  confidence: 'venue-published' | 'unpublished' | 'estimate'
   sources: { label: string; url: string }[]
   custom?: boolean
   /** line-item cost details used by the full cost breakdown; anything missing falls back to defaults */
@@ -64,20 +62,15 @@ export const VENUES: VenueInfo[] = [
     area: 'Little Italy, central Ottawa',
     website: 'https://salasanmarco.ca/',
     types: ['Banquet hall'],
-    perPerson: [75, 100],
     allInclusive: true,
     summary:
       'Long-running Italian banquet and conference centre in Little Italy with several rooms. Central, so it pairs easily with a downtown Ottawa church (St. Anthony\'s, Notre-Dame Basilica and St. Patrick\'s Basilica are all close).',
     included: ['On-site coordinator', 'China, silverware, glassware', 'Tables, chairs and linens', 'Free outdoor parking'],
-    food: ['Seven wedding packages listed', 'Multi-course menus in every package', 'Italian-style banquet dinners'],
+    food: ['Seven wedding packages', 'Multi-course Italian-style banquet dinners'],
     considerations: ['Confirm whether bar, HST and gratuity are on top of the package price', 'Ask which room suits 60–80 guests so it doesn\'t feel empty'],
-    pricingNote: 'Directories list packages from $75 pp (Bridebook), $85 pp (Eventective, $4,250 for 50 guests) and an all-inclusive 50-guest package at $100 pp (WeddingWire).',
-    confidence: 'directory',
-    sources: [
-      { label: 'Bridebook', url: 'https://bridebook.com/ca-en/wedding-venues/sala-san-marco-event-conference-centre-ottawa-ottawa-ca4Y79NevX' },
-      { label: 'Eventective', url: 'https://www.eventective.com/ottawa-on/sala-san-marco-668532.html' },
-      { label: 'WeddingWire', url: 'https://www.weddingwire.ca/wedding-banquet-halls/sala-san-marco-event-&-conference-centre--e16331' },
-    ],
+    pricingNote: 'No wedding prices on their website: ask for the October 2027 Saturday rate.',
+    confidence: 'unpublished',
+    sources: [{ label: 'Sala San Marco', url: 'https://salasanmarco.ca/' }],
   },
   {
     id: 'ashlar',
@@ -126,27 +119,20 @@ export const VENUES: VenueInfo[] = [
     area: 'Vaughan (York Region — Archdiocese of Toronto)',
     website: 'https://paradisebanquethalls.com/',
     types: ['Banquet hall'],
-    perPerson: [112, 135],
+    perPerson: [128, 128],
     allInclusive: true,
-    summary: 'Large Vaughan banquet hall with seasonal package tiers. One of the lower published price ranges among GTA banquet halls.',
-    included: ['Seasonal wedding packages'],
-    food: ['Package tiers vary by season'],
+    summary: 'Large Vaughan banquet hall that publishes its wedding prices by season.',
+    included: ['Stationed appetizers and prosecco bar', 'Pasta, filet mignon and dessert', 'Sweet table and taco bar', 'Full open bar'],
+    food: ['Saturdays, May–October: $128 pp', 'Saturdays in April or November: $109 pp', 'December–March: $100 pp', 'Fridays and Sundays: $89 pp'],
     considerations: ['Big halls can feel empty for 70 guests — ask about their smallest room'],
-    pricingNote: 'Bridebook: $112 mid season, $135 high season ($92 is Friday/Sunday only); its $102 winter package includes a three-course dinner, open bar and late-night bites. WeddingHero gives a wider $50–$200 pp range.',
-    confidence: 'directory',
+    pricingNote: 'Their own High Season Wedding package: $128 pp plus HST for Saturdays from May to October, new bookings only.',
+    confidence: 'venue-published',
     costs: {
-      octoberPerPerson: [112, 135],
       bar: 'included',
       lateNight: 'included',
-      notes: [
-        'An October Saturday is either their mid season ($112) or high season ($135) price; the listing does not say which.',
-        'Bar and late-night are included in their listed package; confirm the October package includes them too.',
-      ],
+      notes: ['Their site mentions HST but no service charge; the breakdown still allows 18%, so it may run high.', 'No year is shown on the price: confirm it applies to 2027.'],
     },
-    sources: [
-      { label: 'Bridebook', url: 'https://bridebook.com/ca-en/wedding-venues/paradise-banquet-hall-vaughan-regional-municipality-of-york-ca0Y1yOJjY' },
-      { label: 'WeddingHero', url: 'https://weddinghero.ca/wedding-venue/vaughan/paradise-banquet-hall' },
-    ],
+    sources: [{ label: 'High Season Wedding', url: 'https://paradisebanquethalls.com/promotions/high-season-wedding' }],
   },
   {
     id: 'millennium-gardens',
@@ -155,26 +141,14 @@ export const VENUES: VenueInfo[] = [
     area: 'Brampton (Peel — Archdiocese of Toronto)',
     website: 'https://millenniumgardens.ca/',
     types: ['Banquet hall'],
-    perPerson: [113, 120],
     allInclusive: true,
-    summary: 'Brampton banquet centre with clearly listed menu packages.',
+    summary: 'Brampton banquet centre with several set menus.',
     included: ['Menu packages'],
-    food: ['Continental menu — $113 pp', 'European menu — $120 pp'],
-    considerations: [
-      'Confirm bar, HST and gratuity on top of menu price',
-      'WeddingWire lists capacity from 80 guests; ask whether they bill a minimum of 80',
-      'One review warns to check exactly what the bar package covers before upgrading',
-    ],
-    pricingNote: 'EventSource listing: Continental $113 pp, European $120 pp. WeddingWire lists open bar among their bar services and reviewers mention it as part of the price.',
-    confidence: 'directory',
-    sources: [
-      { label: 'EventSource (Brampton halls)', url: 'https://www.eventsource.ca/venues/brampton/wedding-venues/banquet-halls' },
-      { label: 'WeddingWire', url: 'https://www.weddingwire.ca/wedding-banquet-halls/millennium-gardens--e12166' },
-    ],
-    costs: {
-      bar: 'included',
-      notes: ['Open bar appears to be part of the menu price (from reviews, not a published package). If they bill a minimum of 80 guests, add about $1,400.'],
-    },
+    food: ['Continental, European, Portuguese and Polish menus'],
+    considerations: ['Confirm bar, HST and gratuity', 'Ask whether they bill a minimum of 80 guests'],
+    pricingNote: 'No wedding prices on their website: ask for the October 2027 Saturday rate.',
+    confidence: 'unpublished',
+    sources: [{ label: 'Their wedding menus', url: 'https://www.millenniumgardens.ca/service/weddings/' }],
   },
   {
     id: 'universal-eventspace',
@@ -182,23 +156,14 @@ export const VENUES: VenueInfo[] = [
     region: 'GTA',
     area: 'Vaughan (York Region — Archdiocese of Toronto)',
     types: ['Banquet hall'],
-    perPerson: [105, 142],
     allInclusive: true,
     summary: 'Modern Vaughan event venue. Pricing depends mostly on food and drink choices.',
     included: ['Food & beverage packages'],
-    food: ['Starts around $79 pp for lighter menus, up to ~$200 pp'],
-    considerations: ['Official website not confirmed from here; use the directory link or search'],
-    pricingNote: 'EventSource: from $79 up to $200 pp. Bridebook: $105–$142 pp (used for the estimate). WeddingWire: cash bar or open standard bar.',
-    confidence: 'directory',
-    sources: [
-      { label: 'EventSource', url: 'https://www.eventsource.ca/universal-eventspace' },
-      { label: 'Bridebook', url: 'https://bridebook.com/ca-en/wedding-venues/universal-eventspace-vaughan-regional-municipality-of-york-capYlMrEW8' },
-      { label: 'WeddingWire', url: 'https://www.weddingwire.ca/wedding-banquet-halls/universal-eventspace--e10241' },
-    ],
-    costs: {
-      bar: [0, 25],
-      notes: ['They offer a cash bar or an open standard bar; no open-bar price is published, so the breakdown allows $0–$25 pp.', 'Linens, lighting, sound and bridal suite listed as included.'],
-    },
+    food: ['Cash bar or open standard bar'],
+    considerations: ['No official website found'],
+    pricingNote: 'No official website found, so no price is shown.',
+    confidence: 'unpublished',
+    sources: [],
   },
   {
     id: 'old-mill',
@@ -207,26 +172,14 @@ export const VENUES: VenueInfo[] = [
     area: 'Etobicoke, Toronto (Archdiocese of Toronto)',
     website: 'https://www.oldmilltoronto.com/',
     types: ['Historic / estate'],
-    perPerson: [120, 150],
     allInclusive: true,
     summary: 'Historic Tudor-style inn on the Humber River with gardens and several ballrooms. Beautiful in October, and has an on-site hotel for out-of-town guests.',
     included: ['Wedding packages', 'On-site hotel rooms'],
-    food: ['Cocktail receptions from ~$50 pp', 'Brunch from ~$51 pp', 'Full dinner packages ~$120–$150 pp (premium $200–$250)'],
-    considerations: ['"From $75 pp" listings appear to be lighter formats (cocktail/brunch), not a full dinner with bar', 'A Saturday-afternoon brunch or cocktail reception after a morning Mass could fit your budget'],
-    pricingNote: 'Listings range from $75 pp; a venue guide puts basic dinner packages at $120–$150 pp and premium at $200–$250 pp. WeddingWire: bar service from $55 pp. Their recent menus add 18% gratuity plus tax.',
-    confidence: 'directory',
-    costs: {
-      bar: [55, 60],
-      notes: [
-        'Bar is priced separately (from ~$55 pp), which is what pushes a full dinner over budget.',
-        'A brunch or cocktail reception (from ~$50 pp) after a morning Mass is the realistic way to fit Old Mill into your budget.',
-      ],
-    },
-    sources: [
-      { label: 'EventSource', url: 'https://www.eventsource.ca/old-mill-toronto' },
-      { label: 'WeddingWire', url: 'https://www.weddingwire.ca/hotel-weddings/old-mill-toronto--e6363' },
-      { label: 'Open Tidings guide', url: 'https://opentidings.com/blogs/weddings/how-much-is-a-wedding-at-old-mill-toronto' },
-    ],
+    food: ['Plated dinners, brunch and cocktail receptions', 'Four-course winter packages (January–April 2027) from $80 pp; these do not apply to October'],
+    considerations: ['Ask whether bar is included', 'A brunch or cocktail reception after a morning Mass may cost less than a full dinner'],
+    pricingNote: 'Their website only prices winter catering: ask for the October 2027 Saturday rate.',
+    confidence: 'unpublished',
+    sources: [{ label: 'Old Mill Toronto', url: 'https://www.oldmilltoronto.com/' }],
   },
   {
     id: 'kortright',
@@ -235,17 +188,14 @@ export const VENUES: VenueInfo[] = [
     area: 'Vaughan / Woodbridge (Archdiocese of Toronto)',
     website: 'https://kortright.org/',
     types: ['Nature centre'],
-    perPerson: [199, 199],
-    minGuests: 100,
-    allInclusive: true,
-    summary: 'Forest and trail setting run by the conservation authority. Lovely fall colours, but the 100-guest minimum is above your list.',
-    included: ['Cocktail hour', 'Three-course meal', 'Open bar'],
-    food: ['Cocktail hour + three-course dinner + open bar — $199 pp'],
-    costs: { bar: 'included' },
-    considerations: ['100-guest minimum: you would pay for 100 even with 70 guests'],
-    pricingNote: 'Multiple sources: $199 pp including cocktail hour, three-course meal and open bar, 100-guest minimum.',
-    confidence: 'directory',
-    sources: [{ label: 'Bushel & Bloom 2023 comparison', url: 'https://bushelandbloom.com/blogs/wedding-blog/2023-toronto-wedding-venue-price-comparison' }],
+    allInclusive: false,
+    summary: 'Forest and trail setting run by the conservation authority, with three reception rooms. Lovely fall colours.',
+    included: ['Choice of Main Hall, Forest Gallery or Glass House'],
+    food: ['Choose from their preferred caterers'],
+    considerations: ['Glass House holds 56 with a dance floor; Main Hall 96; Forest Gallery 160', 'Get a venue rental quote and a separate catering quote'],
+    pricingNote: 'No prices in their October 2026 wedding brochure: ask for a quote.',
+    confidence: 'unpublished',
+    sources: [{ label: 'Wedding brochure (PDF)', url: 'https://kortright.org/app/uploads/2026/10/5356-Kortright_WeddingBrochure_Oct6.pdf' }],
   },
   {
     id: 'sunnybrook',
@@ -259,13 +209,13 @@ export const VENUES: VenueInfo[] = [
     summary: 'Historic estate in Sunnybrook Park run by Oliver & Bonacini. Gorgeous, but over budget.',
     included: ['Canapés, three-course dinner, late-night canapés, bar'],
     food: ['O&B all-inclusive menus'],
-    considerations: ['Minimum spend applies', 'O&B\'s website also shows $175–$225 pp including tax; ask which applies to an October 2027 Saturday'],
+    considerations: ['Minimum spend applies', 'O&B\'s packages page also shows $175–$225 pp including tax; ask which applies to an October 2027 Saturday'],
     costs: { bar: 'included', lateNight: 'included' },
-    pricingNote: 'Vaughan Estate brochure (Fall/Winter 2026): $200, $225 or $250 pp, plus tax and event administration fee.',
+    pricingNote: 'Oliver & Bonacini\'s own package: $200, $225 or $250 pp, plus tax and event administration fee.',
     confidence: 'venue-published',
     sources: [
+      { label: 'Wedding package (PDF)', url: 'https://cdn.oliverbonacininetwork.com/uploads/sites/42/2026/04/VaughanEstate-WeddingPackage.pdf' },
       { label: 'O&B all-inclusive packages', url: 'https://www.oliverbonacini.com/news/all-inclusive-wedding-packages/' },
-      { label: 'Wedding package brochure (PDF)', url: 'https://www.eventsource.ca/listings/EstatesofSunnybrook/pdf/VaughanEstate-WeddingPackage-FW26_2026-10-28_11-22-43-7488.pdf' },
     ],
   },
   {
@@ -275,14 +225,14 @@ export const VENUES: VenueInfo[] = [
     area: 'Vaughan (York Region — Archdiocese of Toronto)',
     website: 'https://www.chateauleparc.ca/',
     types: ['Banquet hall'],
-    perPerson: [194, 250],
+    perPerson: [194, 209],
     allInclusive: true,
     summary: 'Upscale Vaughan banquet venue. Included for comparison; well over your budget.',
     included: ['Wedding packages'],
     food: ['2027 Saturday packages from $194 pp with premium bar', 'Fridays & Sundays 10% off'],
     considerations: ['Large ballroom scale for a 70-guest wedding'],
-    pricingNote: 'Venue\'s 2027 menu PDF: from $194 pp + HST on Saturdays. EventSource: up to ~$250 pp.',
-    confidence: 'directory',
+    pricingNote: 'Venue\'s 2027 menu PDF: the two lowest Saturday packages are $194 and $209 pp, plus HST.',
+    confidence: 'venue-published',
     sources: [{ label: '2027 menu packages (PDF)', url: 'https://www.chateauleparc.ca/s/20250501-CLP-Menu-Package-2027.pdf' }],
   },
 ]
@@ -328,7 +278,10 @@ function perGuestLine(label: string, x: PerGuest | undefined, fallback: [number,
   return { label, low: lo * billed, high: hi * billed, note, kind: 'item' }
 }
 
-export function costBreakdown(v: VenueInfo, guests: number) {
+export type PricedVenue = VenueInfo & { perPerson: [number, number] }
+export const isPriced = (v: VenueInfo): v is PricedVenue => !!v.perPerson
+
+export function costBreakdown(v: PricedVenue, guests: number) {
   const c = v.costs ?? {}
   const billed = Math.max(guests, v.minGuests ?? 0, c.billedMinimum ?? 0)
   const pp = c.octoberPerPerson ?? v.perPerson
@@ -398,7 +351,7 @@ export function costBreakdown(v: VenueInfo, guests: number) {
 }
 
 /** all-in estimate used on cards and for the budget verdict; same numbers as the full breakdown */
-export function venueEstimate(v: VenueInfo, guests: number) {
+export function venueEstimate(v: PricedVenue, guests: number) {
   const b = costBreakdown(v, guests)
   return { low: b.low, high: b.high, billed: b.billed }
 }

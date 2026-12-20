@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { costBreakdown, type VenueInfo } from '../data/venues'
+import { costBreakdown, isPriced, type PricedVenue, type VenueInfo } from '../data/venues'
 import { money } from '../plan'
 import type { AppState } from '../types'
 import { assess } from './Venues'
@@ -33,9 +33,9 @@ const DEFAULT_EXTRAS: Extra[] = [
 
 const mid = (b: { low: number; high: number }) => (b.low + b.high) / 2
 
-function pickDefault(venues: VenueInfo[], state: AppState) {
+function pickDefault(venues: PricedVenue[], state: AppState) {
   // like-for-like: prefer the cheapest all-inclusive venue that fits budget and guest count
-  const scored = venues.map((v) => ({ v, a: assess(v, state) })).sort((x, y) => x.a.est.low - y.a.est.low)
+  const scored = venues.map((v) => ({ v, a: assess(v, state) })).sort((x, y) => x.a.est!.low - y.a.est!.low)
   const ok = scored.filter((x) => x.a.fits && x.a.verdict !== 'over')
   return (ok.find((x) => x.v.allInclusive) ?? ok[0] ?? scored[0])?.v.id ?? ''
 }
@@ -43,8 +43,8 @@ function pickDefault(venues: VenueInfo[], state: AppState) {
 export function GiftBreakEven({ venues, state }: { venues: VenueInfo[]; state: AppState }) {
   const p = state.prefs
   const cur = p.currency
-  const ott = venues.filter((v) => v.region === 'Ottawa')
-  const gta = venues.filter((v) => v.region === 'GTA')
+  const ott = venues.filter(isPriced).filter((v) => v.region === 'Ottawa')
+  const gta = venues.filter(isPriced).filter((v) => v.region === 'GTA')
   const [ottId, setOttId] = useState(() => pickDefault(ott, state))
   const [gtaId, setGtaId] = useState(() => pickDefault(gta, state))
   const [ottGuests, setOttGuests] = useState(p.guests || 70)
@@ -87,6 +87,7 @@ export function GiftBreakEven({ venues, state }: { venues: VenueInfo[]; state: A
   return (
     <section className="card">
       <h2>Toronto vs Ottawa: gifts needed to cover the difference</h2>
+      <p className="muted small">Only venues that publish a price on their own website can be compared.</p>
       <p className="muted small">
         Same date, same kind of reception. Compares the full venue breakdowns plus the extra costs of planning a wedding 4.5 hours from home, then works out how much more your
         guests would have to give in Toronto for it to cost you the same.
@@ -160,9 +161,23 @@ export function GiftBreakEven({ venues, state }: { venues: VenueInfo[]; state: A
 
       <div className="callout">
         <p>
-          Toronto costs you about <b>{money(m.extraCost, cur)}</b> more{m.extraCost < 0 ? ' — it is actually cheaper' : ''}. To break even, Toronto guests need to give an average
-          of <b>{money(m.breakEvenGift, cur)}</b> each (vs. {money(ottGift, cur)} in Ottawa)
-          {ottGuests === gtaGuests && <>, i.e. <b>{money(m.extraPerGuest, cur)} more per guest</b></>}. At your assumption of {money(gtaGift, cur)}, Toronto comes out{' '}
+          {m.extraCost > 0 ? (
+            <>
+              Toronto costs you about <b>{money(m.extraCost, cur)}</b> more. To break even, Toronto guests need to give an average of <b>{money(m.breakEvenGift, cur)}</b> each (vs.{' '}
+              {money(ottGift, cur)} in Ottawa)
+              {ottGuests === gtaGuests && (
+                <>
+                  , i.e. <b>{money(m.extraPerGuest, cur)} more per guest</b>
+                </>
+              )}
+              .{' '}
+            </>
+          ) : (
+            <>
+              With these two venues, Toronto costs you about <b>{money(-m.extraCost, cur)}</b> less, so you don't need extra gifts to cover it.{' '}
+            </>
+          )}
+          At your assumption of {money(gtaGift, cur)}, Toronto comes out{' '}
           <b className={m.net >= 0 ? 'good' : 'bad'}>
             {m.net >= 0 ? 'ahead' : 'behind'} by {money(Math.abs(m.net), cur)}
           </b>

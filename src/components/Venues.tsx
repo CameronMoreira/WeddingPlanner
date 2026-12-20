@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { VENUES, TAX_SERVICE_MULTIPLIER, STANDARD_EXTRAS, costBreakdown, venueEstimate, type VenueInfo, type VenueType } from '../data/venues'
+import { VENUES, TAX_SERVICE_MULTIPLIER, STANDARD_EXTRAS, costBreakdown, isPriced, venueEstimate, type PricedVenue, type VenueInfo, type VenueType } from '../data/venues'
 import { budgetPlanned, daysBetween, money, weddingDate } from '../plan'
 import { uid } from '../store'
 import { STATIC_SITE } from '../env'
@@ -71,14 +71,14 @@ export function venueBudget(state: AppState) {
   return budgetPlanned(state, 'venue') + budgetPlanned(state, 'catering') + budgetPlanned(state, 'rentals')
 }
 
-type Verdict = 'within' | 'stretch' | 'over'
-const VERDICT_LABEL: Record<Verdict, string> = { within: 'Within budget', stretch: 'Stretch (≤20% over)', over: 'Over budget' }
+type Verdict = 'within' | 'stretch' | 'over' | 'unknown'
+const VERDICT_LABEL: Record<Verdict, string> = { within: 'Within budget', stretch: 'Stretch (≤20% over)', over: 'Over budget', unknown: 'No published price' }
 
 export function assess(v: VenueInfo, state: AppState) {
   const p = state.prefs
-  const est = venueEstimate(v, p.guests || 70)
+  const est = isPriced(v) ? venueEstimate(v, p.guests || 70) : null
   const target = venueBudget(state)
-  const verdict: Verdict = est.low <= target ? 'within' : est.low <= target * 1.2 ? 'stretch' : 'over'
+  const verdict: Verdict = !est ? 'unknown' : est.low <= target ? 'within' : est.low <= target * 1.2 ? 'stretch' : 'over'
   const warnings: string[] = []
   const lo = p.guestsMin || p.guests
   const hi = p.guestsMax || p.guests
@@ -91,6 +91,9 @@ export function assess(v: VenueInfo, state: AppState) {
 export function allVenues(state: AppState) {
   return [...VENUES, ...state.customVenues]
 }
+
+/** "$128", "$194–$209", or undefined when the venue publishes no price */
+const ppText = (v: VenueInfo) => v.perPerson && `$${v.perPerson[0]}${v.perPerson[1] !== v.perPerson[0] ? `–$${v.perPerson[1]}` : ''}`
 
 const fmtK = (n: number) => '$' + (n / 1000).toFixed(1) + 'k'
 
@@ -129,16 +132,20 @@ function VenueCard({ v, state, update, open }: { v: VenueInfo; state: AppState; 
         <h3>{v.name}</h3>
         <div className="muted small">{v.area}</div>
         <div className="vprice">
-          <b>
-            ${v.perPerson[0]}
-            {v.perPerson[1] !== v.perPerson[0] && `–$${v.perPerson[1]}`}
-          </b>{' '}
-          <span className="muted small">per person{v.includesTaxService ? ' incl. tax & service' : ''}</span>
+          {ppText(v) ? (
+            <>
+              <b>{ppText(v)}</b> <span className="muted small">per person{v.includesTaxService ? ' incl. tax & service' : ''}</span>
+            </>
+          ) : (
+            <span className="muted">Ask the venue for a price</span>
+          )}
         </div>
-        <div className="small">
-          ≈ {fmtK(a.est.low)}
-          {a.est.high !== a.est.low && `–${fmtK(a.est.high)}`} all-in for {a.est.billed} guests
-        </div>
+        {a.est && (
+          <div className="small">
+            ≈ {fmtK(a.est.low)}
+            {a.est.high !== a.est.low && `–${fmtK(a.est.high)}`} all-in for {a.est.billed} guests
+          </div>
+        )}
         <div className="tags">
           <span className={'pill ' + a.verdict}>{VERDICT_LABEL[a.verdict]}</span>
           {a.warnings.map((w) => (
@@ -195,7 +202,7 @@ export function VenueDetail({ v, state, update, onClose }: { v: VenueInfo; state
           website: v.website ?? '',
           region: v.region,
           status: 'idea',
-          notes: `From venue browser. ${v.area}. Listed ~$${v.perPerson[0]}–$${v.perPerson[1]} pp.`,
+          notes: `From venue browser. ${v.area}. ${ppText(v) ? `Listed at ${ppText(v)} pp.` : 'No published price.'}`,
         },
       ],
     }))
@@ -260,14 +267,11 @@ export function VenueDetail({ v, state, update, onClose }: { v: VenueInfo; state
                 <tr>
                   <td>Per person (published)</td>
                   <td>
-                    <b>
-                      ${v.perPerson[0]}
-                      {v.perPerson[1] !== v.perPerson[0] && `–$${v.perPerson[1]}`}
-                    </b>
-                    {v.includesTaxService ? ' incl. tax & service' : ' + service & HST'}
+                    <b>{ppText(v) ?? 'Not published'}</b>
+                    {ppText(v) && (v.includesTaxService ? ' incl. tax & service' : ' + service & HST')}
                   </td>
                 </tr>
-                {counts.map((g) => {
+                {isPriced(v) && counts.map((g) => {
                   const e = venueEstimate(v, g)
                   return (
                     <tr key={g}>
@@ -300,7 +304,8 @@ export function VenueDetail({ v, state, update, onClose }: { v: VenueInfo; state
               </tbody>
             </table>
             <p className="muted small">
-              Estimates come from the full cost breakdown below (service charge, HST, 2027 increase and standard extras). {v.pricingNote}
+              {isPriced(v) && 'Estimates come from the full cost breakdown below (service charge, HST, 2027 increase and standard extras). '}
+              {v.pricingNote}
             </p>
           </section>
           <section>
@@ -325,7 +330,7 @@ export function VenueDetail({ v, state, update, onClose }: { v: VenueInfo; state
           </section>
         </div>
 
-        <CostBreakdown v={v} state={state} counts={counts} />
+        {isPriced(v) && <CostBreakdown v={v} state={state} counts={counts} />}
 
         <section className="card soft">
           <h3>Availability & your notes</h3>
@@ -414,9 +419,9 @@ export function VenueDetail({ v, state, update, onClose }: { v: VenueInfo; state
           <h3>Where the pricing comes from</h3>
           <p className="small">
             <span className={'pill ' + (v.confidence === 'venue-published' ? 'done' : 'later')}>
-              {v.confidence === 'venue-published' ? 'Published by venue' : v.confidence === 'directory' ? 'Wedding directories' : 'Estimate'}
+              {v.confidence === 'venue-published' ? 'Published by venue' : v.confidence === 'unpublished' ? 'No published price' : 'Entered by you'}
             </span>{' '}
-            Researched Nov 2026. Prices change; confirm with the venue.
+            Checked Dec 2026 on the venue's own website. Prices change; confirm with the venue.
           </p>
           <ul className="small">
             {v.sources.map((s) => (
@@ -447,7 +452,7 @@ export function VenueDetail({ v, state, update, onClose }: { v: VenueInfo; state
 
 /* ---------------- full cost breakdown ---------------- */
 
-function CostBreakdown({ v, state, counts }: { v: VenueInfo; state: AppState; counts: number[] }) {
+function CostBreakdown({ v, state, counts }: { v: PricedVenue; state: AppState; counts: number[] }) {
   const p = state.prefs
   const [g, setG] = useState(p.guests || 70)
   const b = costBreakdown(v, g)
@@ -512,6 +517,7 @@ function CostComparison({ venues, state, openVenue }: { venues: VenueInfo[]; sta
   const p = state.prefs
   const g = p.guests || 70
   const rows = venues
+    .filter(isPriced)
     .map((v) => ({ v, a: assess(v, state), b: costBreakdown(v, g) }))
     .filter(({ a }) => a.verdict !== 'over' && a.fits)
     .sort((x, y) => x.b.low - y.b.low)
@@ -589,8 +595,11 @@ function CostComparison({ venues, state, openVenue }: { venues: VenueInfo[]; sta
       )}
       {rows.length > 0 && (
         <p className="muted small">
-          Left out as over budget or wrong size: {venues.filter((v) => !rows.some((r) => r.v.id === v.id)).map((v) => v.name).join(', ') || 'none'}.
+          Left out as over budget or wrong size: {venues.filter((v) => isPriced(v) && !rows.some((r) => r.v.id === v.id)).map((v) => v.name).join(', ') || 'none'}.
         </p>
+      )}
+      {venues.some((v) => !isPriced(v)) && (
+        <p className="muted small">No price on their own website: {venues.filter((v) => !isPriced(v)).map((v) => v.name).join(', ')}.</p>
       )}
     </section>
   )
@@ -615,7 +624,7 @@ function AddVenue({ state, update, done }: { state: AppState; update: Update; do
       region: f.region,
       area: f.area || f.region,
       types: [],
-      perPerson: [Number(f.low) || 0, Number(f.high || f.low) || 0],
+      perPerson: Number(f.low) > 0 ? [Number(f.low), Number(f.high || f.low)] : undefined,
       minGuests: f.min ? Number(f.min) : undefined,
       allInclusive: f.allIn,
       summary: 'Added by you.',
@@ -701,7 +710,7 @@ export function Venues({ state, update }: { state: AppState; update: Update }) {
         .map((v) => ({ v, a: assess(v, state) }))
         .filter(({ a }) => !withinOnly || a.verdict !== 'over')
         .filter(({ a }) => !fitsOnly || a.fits)
-        .sort((x, y) => (sort === 'price' ? x.a.est.low - y.a.est.low : x.v.name.localeCompare(y.v.name))),
+        .sort((x, y) => (sort === 'price' ? (x.a.est?.low ?? Infinity) - (y.a.est?.low ?? Infinity) || x.v.name.localeCompare(y.v.name) : x.v.name.localeCompare(y.v.name))),
     [venues, region, type, withinOnly, fitsOnly, sort, state],
   )
   const types = [...new Set(venues.flatMap((v) => v.types))]
@@ -820,12 +829,10 @@ export function Favourites({ state, update, goVenues }: { state: AppState; updat
                       </button>
                     </td>
                     <td>
-                      ${v.perPerson[0]}
-                      {v.perPerson[1] !== v.perPerson[0] && `–$${v.perPerson[1]}`}
+                      {ppText(v) ?? <span className="muted">—</span>}
                     </td>
                     <td>
-                      {fmtK(a.est.low)}
-                      {a.est.high !== a.est.low && `–${fmtK(a.est.high)}`}
+                      {a.est ? fmtRange(a.est.low, a.est.high) : <span className="muted">—</span>}
                     </td>
                     <td>
                       <span className={'pill ' + a.verdict}>{VERDICT_LABEL[a.verdict]}</span>
