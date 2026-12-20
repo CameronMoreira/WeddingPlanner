@@ -76,18 +76,6 @@
    "exact": true
   },
   {
-   "name": "Hazelton Manor",
-   "region": "GTA",
-   "address": "99 Peelar Rd, Concord (Vaughan), ON L4K 1A3",
-   "price": 115,
-   "website": "https://www.hazeltonmanor.com/",
-   "notes": "Bridebook, quoting the venue (checked Dec 18, 2026): standard evening package with menu AND open bar $145 per guest on Saturdays, $115 on other days. Package range $100–$145 pp. MINIMUM 100 GUESTS (you would pay for 100 at 65). Linens, Chiavari chairs and day-of coordination included.",
-   "source": "https://app.bridebook.com/ca-en/wedding-venues/hazelton-manor-vaughan-regional-municipality-of-york-caqgnprww8",
-   "lat": 43.788022,
-   "lon": -79.520236,
-   "exact": true
-  },
-  {
    "name": "Universal EventSpace",
    "region": "GTA",
    "address": "6250 Highway 7, Vaughan, ON L4H 4G3",
@@ -171,42 +159,6 @@
    "contactLink": "mailto:sales@mississaugagrand.com",
    "lat": 43.626103,
    "lon": -79.677172,
-   "exact": true
-  },
-  {
-   "name": "The Carlu",
-   "region": "GTA",
-   "address": "444 Yonge St, 7th Floor, Toronto, ON M5B 2H4",
-   "price": 150,
-   "website": "https://www.thecarlu.com/weddings/",
-   "notes": "Oliver & Bonacini all-inclusive package (their site): $150 pp + tax & event administration fee, excludes AV. MINIMUM 120 GUESTS, so at 65 guests you would pay for 120 (~$18,000 + fees). Art Deco downtown landmark.",
-   "source": "https://www.oliverbonacini.com/news/all-inclusive-wedding-packages/",
-   "lat": 43.660509,
-   "lon": -79.383427,
-   "exact": true
-  },
-  {
-   "name": "Jump",
-   "region": "GTA",
-   "address": "18 Wellington St W, Toronto, ON M5L 1G4",
-   "price": 175,
-   "website": "https://www.oliverbonacini.com/event-venues/jump/",
-   "notes": "Oliver & Bonacini all-inclusive package (their site): $175 pp + tax & gratuity, excludes AV. Minimum 80 guests (pay for 80 at 65). Restaurant wedding in the Financial District (Commerce Court); dinner capacity ~135.",
-   "source": "https://www.oliverbonacini.com/news/all-inclusive-wedding-packages/",
-   "lat": 43.647756,
-   "lon": -79.378072,
-   "exact": true
-  },
-  {
-   "name": "Village Loft",
-   "region": "GTA",
-   "address": "2901 Bayview Ave, Toronto (North York), ON",
-   "price": 150,
-   "website": "https://www.oliverbonacini.com/event-venues/village-loft/",
-   "notes": "Oliver & Bonacini all-inclusive package (their site): $150 pp ALREADY INCLUDING tax & event administration fee, so the \"+ fees\" columns overstate this one (real all-in ~$150 pp). Minimum 80 guests (pay for 80 at 65). Excludes AV.",
-   "source": "https://www.oliverbonacini.com/news/all-inclusive-wedding-packages/",
-   "lat": 43.768934,
-   "lon": -79.38564,
    "exact": true
   },
   {
@@ -335,18 +287,6 @@
    "exact": true
   },
   {
-   "name": "The Good Earth Food and Wine Co.",
-   "region": "Niagara",
-   "address": "Beamsville (Lincoln), ON L0R 1B3",
-   "price": 165,
-   "website": "https://goodearthfoodandwine.com/",
-   "notes": "Packages $165–$175 pp, MINIMUM 85 GUESTS (pay for 85 at 65). Includes 3-course menu, 7.5-hour all-inclusive bar with their own wines, late-night buffet, in-house coordinator, bridal suite. Reception is in an outdoor tent, so ask about heating for October.",
-   "source": "https://bridebook.com/ca-en/wedding-venues/the-good-earth-food-and-wine-co-lincoln-regional-municipality-of-niagara-ca4XDMz3jg",
-   "lat": 43.17761,
-   "lon": -79.48717,
-   "exact": true
-  },
-  {
    "name": "Royal Niagara Golf Club",
    "region": "Niagara",
    "address": "1 Niagara on the Green Blvd, Niagara-on-the-Lake, ON L0R 2B0",
@@ -383,18 +323,6 @@
    "exact": true
   },
   {
-   "name": "Niagara Parks Weddings",
-   "region": "Niagara",
-   "address": "7400 Portage Rd, Niagara Falls, ON L2E 6T2",
-   "price": 179,
-   "website": "https://www.niagaraparks.com/weddings/",
-   "notes": "2027 price stated by the venue: $179 pp plus tax and gratuity, incl. canapés, 3-course dinner, late-night station, 7-hour host bar, wine service, venue manager, linens. Listing shows a 200-guest minimum (likely for their largest venue); ask which of their sites suit 65. Niagara Parks also runs Queenston Heights Restaurant (up to 130) and Queen Victoria Place Restaurant (up to 175), smaller sites better suited to 65 guests; ask about the package there.",
-   "source": "https://bridebook.com/ca-en/wedding-venues/niagara-parks-weddings-niagara-falls-regional-municipality-of-niagara-caNg02J548",
-   "lat": 43.07793,
-   "lon": -79.079631,
-   "exact": true
-  },
-  {
    "name": "Inn on the Twenty",
    "region": "Niagara",
    "address": "3845 Main St, Jordan Station, ON L0R 1S0",
@@ -404,18 +332,6 @@
    "source": "https://bridebook.com/ca-en/wedding-venues/inn-on-the-twenty-jordan-station-ontario-caEgQ3758J",
    "lat": 43.149591,
    "lon": -79.369642,
-   "exact": true
-  },
-  {
-   "name": "DoubleTree Fallsview Resort & Spa",
-   "region": "Niagara",
-   "address": "6039 Fallsview Blvd, Niagara Falls, ON L2G 3V6",
-   "price": 170,
-   "website": "https://www.hilton.com/en/hotels/iagdtdt-doubletree-fallsview-resort-and-spa-niagara-falls/",
-   "notes": "Packages $170–$220 pp, minimum 75 guests (pay for 75 at 65). Wine allowance, coordinator, exclusive use; 224-room hotel.",
-   "source": "https://bridebook.com/ca-en/wedding-venues/doubletree-fallsview-resort-spa-by-hilton-niagara-falls-niagara-falls-ontario-caNg0b6R8d",
-   "lat": 43.087246,
-   "lon": -79.083941,
    "exact": true
   },
   {
@@ -455,18 +371,6 @@
    "exact": true
   },
   {
-   "name": "Stone Mill Ballroom",
-   "region": "Niagara",
-   "address": "271 Merritt St, St. Catharines, ON L2T 1K1",
-   "price": 125,
-   "website": "https://www.stonemillballroom.com/weddings",
-   "notes": "Packages $125–$230 pp, MINIMUM 100 GUESTS (pay for 100 at 65). Wine allowance, linens. Inn with 35 rooms on site. Rodman Hall (St. Catharines) weddings are now handled by the same Stone Mill Inn group.",
-   "source": "https://bridebook.com/ca-en/wedding-venues/stone-mill-ballroom-st-catharines-ontario-capYlwPwgK",
-   "lat": 43.137121,
-   "lon": -79.2142,
-   "exact": true
-  },
-  {
    "name": "Club Roma",
    "region": "Niagara",
    "address": "125 Vansickle Rd, St. Catharines, ON L2S 3W4",
@@ -494,10 +398,10 @@
    "name": "Spirit in Niagara Distillery",
    "region": "Niagara",
    "address": "458 Lakeshore Rd, Niagara-on-the-Lake, ON L0S 1J0",
-   "price": 80,
+   "price": 70,
    "roomFee": 3500,
    "website": "https://spiritinniagara.com/",
-   "notes": "Venue hire from $3,500 PLUS packages $80–$100 pp (minimum 75 guests) or in-house catering $70–$150 pp; corkage applies. Up to 120 guests.",
+   "notes": "Venue hire from $3,500 PLUS in-house catering $70–$150 pp (no minimum listed; price here uses this option; corkage applies). Their $80–$100 pp package needs 75 guests, so it does not suit 65. Confirm there is no minimum on catering. Up to 120 guests.",
    "source": "https://bridebook.com/ca-en/wedding-venues/spirit-in-niagara-distillery-niagara-on-the-lake-ontario-caK8Mv6KXo",
    "lat": 43.228035,
    "lon": -79.176405,
