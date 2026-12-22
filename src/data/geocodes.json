@@ -394,5 +394,59 @@
   "lon": -79.37375,
   "precision": "manual",
   "matched": "OpenStreetMap (Vaughan Estate, 80 Armistice Dr)"
+ },
+ "Springfield Golf & Country Club | 2054 Gordon St, Guelph, ON N1L 1G6": {
+  "lat": 43.494476,
+  "lon": -80.179787,
+  "precision": "address",
+  "matched": "2054, Gordon Street, Clairfields, Guelph, Southwestern Ontario, Ontario, N1L 1L8, Canada"
+ },
+ "Victoria Park East Golf Club | 1096 Victoria Rd S, Guelph, ON": {
+  "lat": 43.529235,
+  "lon": -80.191478,
+  "precision": "address",
+  "matched": "1096, Victoria Road South, Guelph, Southwestern Ontario, Ontario, N1L 0A9, Canada"
+ },
+ "River Run Centre | 35 Woolwich St, Guelph, ON N1H 3V1": {
+  "lat": 43.547739,
+  "lon": -80.246184,
+  "precision": "address",
+  "matched": "River Run Centre, 35, Woolwich Street, Downtown - Sunny Acres, Guelph, Southwestern Ontario, Ontario, N1H 3V1, Canada"
+ },
+ "Delta Guelph Hotel and Conference Centre | 50 Stone Rd W, Guelph, ON N1G 0A9": {
+  "lat": 43.525902,
+  "lon": -80.224006,
+  "precision": "address",
+  "matched": "Delta Hotels, 50, Stone Road West, Hanlon Creek, Guelph, Southwestern Ontario, Ontario, N1G 0A9, Canada"
+ },
+ "Holiday Inn Guelph Hotel & Conference Centre | 601 Scottsdale Dr, Guelph, ON": {
+  "lat": 43.515716,
+  "lon": -80.240782,
+  "precision": "address",
+  "matched": "Alma, 601, Scottsdale Drive, Old University, Guelph, Southwestern Ontario, Ontario, N1G 3E7, Canada"
+ },
+ "Italian Canadian Club of Guelph | 135 Ferguson St, Guelph, ON N1E 2Y7": {
+  "lat": 43.549996,
+  "lon": -80.235858,
+  "precision": "address",
+  "matched": "Italian Canadian Club, 135, Ferguson Street, Two Rivers Neighbourhood Group, Guelph, Southwestern Ontario, Ontario, N1E 2Y9, Canada"
+ },
+ "Cutten Fields | 190 College Ave E, Guelph, ON N1H 6L3": {
+  "lat": 43.537312,
+  "lon": -80.226667,
+  "precision": "address",
+  "matched": "Cutten Fields, 190, College Avenue East, University, Guelph, Southwestern Ontario, Ontario, N1G 3B9, Canada"
+ },
+ "The Guelph Estate (Hanlon Convention Centre) | 340 Woodlawn Rd W, Guelph, ON N1H 7K6": {
+  "lat": 43.548084,
+  "lon": -80.298143,
+  "precision": "address",
+  "matched": "Hanlon Square, 340, Woodlawn Road West, Guelph, Southwestern Ontario, Ontario, N1H 7K6, Canada"
+ },
+ "Ariss Valley Golf & Country Club | Wellington Rd 86, Ariss (Guelph/Eramosa), ON": {
+  "lat": 43.56796,
+  "lon": -80.36123,
+  "precision": "manual",
+  "matched": "OpenStreetMap (Ariss Valley Golf and Country Club, Wellington Road 86)"
  }
 }

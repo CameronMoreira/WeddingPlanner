@@ -686,6 +686,113 @@
    "lat": 43.164894,
    "lon": -79.124819,
    "exact": true
+  },
+  {
+   "name": "Springfield Golf & Country Club",
+   "region": "Guelph",
+   "address": "2054 Gordon St, Guelph, ON N1L 1G6",
+   "price": 120,
+   "basis": "Venue's website, no Saturday rate listed",
+   "website": "https://www.springfieldgolf.ca/",
+   "notes": "Venue's own 2026 wedding package: Standard All-Inclusive $120 pp (room rental waived), with cocktail reception, 2 bottles of wine per table, 3-course dinner, 4-hour open bar, late-night station and cake cutting. Premium package $137 pp. Plus taxes and 15% gratuity, so the \"+ fees\" columns (18%) run slightly high. No Saturday rate listed. Tamarac Room seats 140 with a dance floor; garden gazebo ceremony $1,800. Contact: Rhonda Snyders, 519-821-4655.",
+   "source": "https://www.springfieldgolf.ca/assets/pdfs/2026_wedding_package.pdf",
+   "lat": 43.494476,
+   "lon": -80.179787,
+   "exact": true
+  },
+  {
+   "name": "Victoria Park East Golf Club",
+   "region": "Guelph",
+   "address": "1096 Victoria Rd S, Guelph, ON",
+   "price": 150,
+   "basis": "Venue's website, no Saturday rate listed",
+   "website": "https://victoriaparkgolf.com/banquet-halls-events-guelph/golf-course-wedding-guelph/",
+   "notes": "Venue's own 2027 wedding packages: Signature Buffet $150 pp (minimum 50), The Parks plated $160, The Links $180, each with 6-hour host bar, table wine, dessert and late-night food. Plus 15% gratuity and HST. Main Hall rental \"varies by event\": ask. No Saturday rate listed. Main Hall up to 180 for dinner and dancing.",
+   "source": "https://victoriaparkgolf.com/wp-content/uploads/2026/11/victoria-park-2027-wedding-information.pdf",
+   "lat": 43.529235,
+   "lon": -80.191478,
+   "exact": true
+  },
+  {
+   "name": "Ariss Valley Golf & Country Club",
+   "region": "Guelph",
+   "address": "Wellington Rd 86, Ariss (Guelph/Eramosa), ON",
+   "price": 150,
+   "basis": "Venue's website, no Saturday rate listed",
+   "roomFee": 1500,
+   "website": "https://www.arissvalley.com/weddings/",
+   "notes": "Venue's own 2026 wedding package: $150 pp buffet or $170 pp plated, with open (max) bar service, plus HST and 15% gratuity. Room rental extra: Lakeview Room $1,500, Pineview Room $2,750; on-site ceremony $1,350. Vendor meals $65.99. No Saturday rate listed. Golf club on wooded grounds with a valley creek, just outside Guelph.",
+   "source": "https://www.arissvalley.com/wp-content/uploads/sites/9548/2026/05/2026-Wedding-Package.pdf",
+   "lat": 43.56796,
+   "lon": -80.36123,
+   "exact": true
+  },
+  {
+   "name": "River Run Centre",
+   "region": "Guelph",
+   "address": "35 Woolwich St, Guelph, ON N1H 3V1",
+   "basis": "Flat fee, venue's website (see Notes)",
+   "roomFee": 2650,
+   "website": "https://riverrun.ca/",
+   "notes": "Downtown arts centre on the Speed River. Venue's own wedding package (September 2024 to August 2025, so 2027 will likely be higher): Canada Company Hall rental $2,650, seats 150 to 175 for dinner, plus set-up $130/room and staff hours. No kitchen: you bring a licensed caterer (add their per-person price in column D); bar must be bought through River Run.",
+   "source": "https://riverrun.ca/wp-content/uploads/2024/06/Wedding-Information-Package-2024-25.pdf",
+   "lat": 43.547739,
+   "lon": -80.246184,
+   "exact": true
+  },
+  {
+   "name": "Delta Guelph Hotel and Conference Centre",
+   "region": "Guelph",
+   "address": "50 Stone Rd W, Guelph, ON N1G 0A9",
+   "basis": "No price on venue's website",
+   "website": "https://www.marriott.com/en-us/hotels/ykfdg-delta-hotels-guelph-conference-centre/events/",
+   "notes": "No wedding prices on their website: ask for the October 2027 Saturday rate. Wedding directories quote a package price, but it is not on the hotel's own site. Royal City Ballroom up to 500; hotel rooms for guests. Inquire through the Marriott events page.",
+   "lat": 43.525902,
+   "lon": -80.224006,
+   "exact": true
+  },
+  {
+   "name": "Holiday Inn Guelph Hotel & Conference Centre",
+   "region": "Guelph",
+   "address": "601 Scottsdale Dr, Guelph, ON",
+   "basis": "No price on venue's website",
+   "website": "https://www.ihg.com/holidayinn/hotels/us/en/guelph/yguca/hoteldetail",
+   "notes": "No wedding prices on their website: ask for the October 2027 Saturday rate. Full-service hotel with conference halls up to ~250; hotel rooms for guests.",
+   "lat": 43.515716,
+   "lon": -80.240782,
+   "exact": true
+  },
+  {
+   "name": "Italian Canadian Club of Guelph",
+   "region": "Guelph",
+   "address": "135 Ferguson St, Guelph, ON N1E 2Y7",
+   "basis": "No price on venue's website",
+   "website": "https://italiancanadianclubguelph.ca/",
+   "notes": "No wedding prices on their website: ask for the October 2027 Saturday rate. Renovated main halls that can be divided, plus a lounge and clubroom for smaller weddings; in-house catering.",
+   "lat": 43.549996,
+   "lon": -80.235858,
+   "exact": true
+  },
+  {
+   "name": "Cutten Fields",
+   "region": "Guelph",
+   "address": "190 College Ave E, Guelph, ON N1H 6L3",
+   "basis": "No price on venue's website",
+   "website": "https://www.cuttenfields.com/",
+   "notes": "No wedding prices on their website: ask for the October 2027 Saturday rate. Their events brochure is posted with \"pricing removed\". Private golf club near the University of Guelph; receptions up to ~200.",
+   "lat": 43.537312,
+   "lon": -80.226667,
+   "exact": true
+  },
+  {
+   "name": "The Guelph Estate (Hanlon Convention Centre)",
+   "region": "Guelph",
+   "address": "340 Woodlawn Rd W, Guelph, ON N1H 7K6",
+   "basis": "No price on venue's website",
+   "notes": "No working official website found (thegrandguelph.ca no longer loads), so no price. Three halls that can host up to 700 together; large for 65 guests.",
+   "lat": 43.548084,
+   "lon": -80.298143,
+   "exact": true
   }
  ]
 }
